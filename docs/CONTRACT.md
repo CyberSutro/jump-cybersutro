@@ -7,6 +7,10 @@ Linux Fedora (Wayland, 1920×1080). Idioma de la interfaz: **español (Chile)**.
 
 - Python 3.15 del sistema, **solo librería estándar** (+ PyGObject/GTK4/WebKit 6 ya instalados, solo en `app.py`).
 - Backend: `http.server` (ThreadingHTTPServer) en `127.0.0.1`, eventos en vivo por **SSE**.
+- Acceso: cada ejecución crea un secreto aleatorio (`JumpApp.token`). La ventana entra con
+  `/?k=<secreto>`; el servidor lo guarda en una cookie `HttpOnly; SameSite=Strict` y redirige sin él.
+  Toda página y toda llamada a `/api` exigen esa cookie (o la cabecera `X-Jump-Token`); además se
+  rechazan Host ajeno, Origin ajeno y cuerpos que no sean JSON, y nada se puede incrustar en iframes de otros sitios.
 - Base de datos: SQLite (`data/jump.db`).
 - Frontend: HTML + CSS + JS plano (ES modules, sin build), gráficos con **ECharts 5.6** en `web/vendor/echarts.min.js` (ya está ahí, sin CDN).
 - Ventana: GTK4 + WebKit 6 a pantalla completa (`app.py`).
@@ -97,7 +101,7 @@ Un "jump dict" en listas tiene al menos `flight_ms`, `contact_ms`, `metrics`, `e
 | `DELETE /api/jumps/{id}` | |
 | `POST /api/sessions/{id}/report` | genera PDF → `{path}` (en `~/Documentos/JUMP-CYBERSUTRO/`) |
 | `GET /api/sessions/{id}/export.csv` y `.xlsx` | descarga |
-| `POST /api/simulate` | body `{flight_ms, contact_ms?}` inyecta un salto falso (solo modo demo) |
+| `POST /api/simulate` | body `{flight_ms, contact_ms?}` inyecta un salto falso (solo modo demo; fuera de él responde 403) |
 
 Objetos:
 ```

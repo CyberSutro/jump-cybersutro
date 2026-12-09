@@ -121,7 +121,7 @@ class JumpApplication(Gtk.Application):
             return
         self.core, self.httpd = server.start_server(port=0, demo=self.args.demo)
         _URL["v"] = self.core.base_url
-        self.window = JumpWindow(self, self.core.base_url + "/", self.args)
+        self.window = JumpWindow(self, f"{self.core.base_url}/?k={self.core.token}", self.args)
         self.window.present()
 
     def do_shutdown(self):

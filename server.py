@@ -7,11 +7,13 @@ Normalmente lo arranca app.py dentro de la ventana de la aplicación.
 """
 import argparse
 import csv
+import hmac
 import io
 import json
 import mimetypes
 import queue
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -21,6 +23,7 @@ import zipfile
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, quote, urlparse, urlencode
 from xml.sax.saxutils import escape
 
@@ -32,7 +35,7 @@ import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
 APP_NAME = "JUMP-CYBERSUTRO"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 AUTHOR = {
     "name": "Luis Salinas",
     "titles": ["Tecnólogo en Deportes y Recreación", "Magíster en Ciencias de la Salud y el Deporte", "Ingeniero en Ciberseguridad"],
@@ -137,6 +140,9 @@ class JumpApp:
         self.demo = demo
         self.base_url = None
         self.mat = None
+        # Secreto aleatorio por ejecución: solo la ventana de la app (y el generador de PDF) lo
+        # reciben. Sin él, el servidor local no responde a nadie más en el equipo.
+        self.token = secrets.token_urlsafe(32)
 
     # ------------------------------------------------------------ alfombra
     def start_mat(self):
@@ -427,7 +433,7 @@ class JumpApp:
     # ------------------------------------------------------------ PDF
     def make_report(self, query, name):
         out = output_dir() / name
-        url = f"{self.base_url}/report.html?{query}"
+        url = f"{self.base_url}/report.html?{query}&k={self.token}"
         r = subprocess.run([sys.executable, str(ROOT / "report.py"), url, str(out)],
                            capture_output=True, text=True, timeout=120)
         if r.returncode != 0 or not out.exists():
@@ -760,6 +766,8 @@ def r_jump_del(app, h, body, q, jid):
 
 @route("POST", "/api/simulate")
 def r_simulate(app, h, body, q):
+    if not app.demo:
+        raise ApiError(403, "La simulación de saltos solo está disponible en modo demostración")
     flight = num(body.get("flight_ms"), "flight_ms", required=True, minimum=1)
     contact = num(body.get("contact_ms"), "contact_ms", minimum=1)
     if app.demo and app.mat is not None and hasattr(app.mat, "inject_jump"):
@@ -786,6 +794,45 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def end_headers(self):
+        # Nadie puede incrustar la app en un iframe ajeno (clickjacking); la vista previa
+        # del reporte sí se incrusta desde la propia app.
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        super().end_headers()
+
+    def cookie_name(self):
+        return f"jc_{self.server.server_address[1]}"
+
+    def authed(self):
+        """True si la petición trae el secreto de esta ejecución (cookie o cabecera X-Jump-Token)."""
+        tok = self.app.token
+        given = self.headers.get("X-Jump-Token")
+        if given is None:
+            try:
+                c = SimpleCookie(self.headers.get("Cookie", ""))
+                given = c[self.cookie_name()].value if self.cookie_name() in c else None
+            except Exception:
+                given = None
+        return given is not None and hmac.compare_digest(given.encode(), tok.encode())
+
+    def login_redirect(self):
+        """GET con ?k=<secreto>: guarda el secreto en una cookie y redirige a la misma URL sin él."""
+        u = urlparse(self.path)
+        q = parse_qs(u.query, keep_blank_values=True)
+        k = (q.pop("k", [""]) or [""])[0]
+        if not k or not hmac.compare_digest(k.encode(), self.app.token.encode()):
+            return False
+        rest = urlencode(q, doseq=True)
+        self.send_response(303)
+        self.send_header("Set-Cookie", f"{self.cookie_name()}={k}; Path=/; HttpOnly; SameSite=Strict")
+        self.send_header("Location", u.path + (f"?{rest}" if rest else ""))
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        return True
+
     def allowed(self, method):
         """Defensa del servidor local frente a páginas web ajenas abiertas en cualquier navegador.
 
@@ -808,7 +855,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def handle_api(self, method):
-        if not self.allowed(method):
+        if not self.allowed(method) or not self.authed():
             return self.send_json(403, {"error": "Petición rechazada"})
         u = urlparse(self.path)
         q = parse_qs(u.query)
@@ -874,6 +921,10 @@ class Handler(BaseHTTPRequestHandler):
     def static(self):
         if not self.allowed("GET"):
             return self.send_json(403, {"error": "Petición rechazada"})
+        if self.login_redirect():
+            return
+        if not self.authed():
+            return self.send_json(403, {"error": "Abre JUMP-CYBERSUTRO desde su acceso en el menú de aplicaciones."})
         path = urlparse(self.path).path
         if path == "/":
             path = "/index.html"
@@ -938,7 +989,7 @@ def main():
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args()
     app, httpd = start_server(a.port, a.demo, a.db)
-    print(f"{APP_NAME} en {app.base_url}", flush=True)
+    print(f"{APP_NAME} en {app.base_url}/?k={app.token}", flush=True)
     try:
         while True:
             time.sleep(3600)

@@ -23,8 +23,15 @@ die() { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 c "JUMP-CYBERSUTRO · instalación"
 
 # 1. Código fuente: esta carpeta o descarga desde GitHub
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
-if [[ -z "$SRC" || ! -f "$SRC/app.py" ]]; then
+# Solo se usa una copia local si este script se ejecutó como archivo (./install.sh) dentro del
+# proyecto. Con «curl ... | bash» no hay archivo: se descarga siempre desde GitHub, aunque la
+# carpeta actual contenga un app.py ajeno.
+SRC=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+    SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
+fi
+if [[ -z "$SRC" || ! -f "$SRC/app.py" || ! -f "$SRC/packaging/jump-cybersutro.svg" ]] \
+        || ! grep -q 'APP_NAME = "JUMP-CYBERSUTRO"' "$SRC/server.py" 2>/dev/null; then
     command -v curl >/dev/null || die "Necesitas curl"
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT

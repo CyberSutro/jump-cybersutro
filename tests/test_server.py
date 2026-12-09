@@ -31,7 +31,7 @@ class ServerTest(unittest.TestCase):
     def call(self, method, path, body=None, raw=False):
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(self.base + path, data=data, method=method,
-                                     headers={"Content-Type": "application/json"})
+                                     headers={"Content-Type": "application/json", "X-Jump-Token": self.app.token})
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
                 payload = r.read()
@@ -116,7 +116,8 @@ class ServerTest(unittest.TestCase):
         got = []
 
         def listen():
-            with urllib.request.urlopen(self.base + "/api/events", timeout=5) as r:
+            req = urllib.request.Request(self.base + "/api/events", headers={"X-Jump-Token": self.app.token})
+            with urllib.request.urlopen(req, timeout=5) as r:
                 for line in r:
                     got.append(line.decode().strip())
                     if line.startswith(b"event: landing"):
@@ -130,10 +131,54 @@ class ServerTest(unittest.TestCase):
         self.assertIn("event: landing", got)
 
     def test_static_and_traversal(self):
-        with urllib.request.urlopen(self.base + "/vendor/echarts.min.js") as r:
+        req = urllib.request.Request(self.base + "/vendor/echarts.min.js", headers={"X-Jump-Token": self.app.token})
+        with urllib.request.urlopen(req) as r:
             self.assertEqual(r.status, 200)
+            self.assertEqual(r.headers["X-Frame-Options"], "SAMEORIGIN")
         st, _ = self.call("GET", "/../server.py")
         self.assertEqual(st, 404)
+
+    def raw(self, method, path, headers=None, body=None):
+        import http.client
+        c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=5)
+        c.request(method, path, body=body, headers=headers or {})
+        r = c.getresponse()
+        r.read()
+        return r
+
+    def test_requires_launch_token(self):
+        # sin el secreto de esta ejecución: ni API ni páginas
+        self.assertEqual(self.raw("GET", "/api/athletes").status, 403)
+        self.assertEqual(self.raw("GET", "/").status, 403)
+        self.assertEqual(self.raw("DELETE", "/api/athletes/1").status, 403)
+        self.assertEqual(self.raw("GET", "/api/athletes", {"X-Jump-Token": "malo"}).status, 403)
+        self.assertEqual(self.raw("GET", "/?k=malo").status, 403)
+        # con ?k=<secreto> se entrega la cookie y se redirige sin el secreto en la URL
+        r = self.raw("GET", f"/report.html?session=3&k={self.app.token}")
+        self.assertEqual(r.status, 303)
+        self.assertEqual(r.headers["Location"], "/report.html?session=3")
+        cookie = r.headers["Set-Cookie"].split(";")[0]
+        self.assertIn("HttpOnly", r.headers["Set-Cookie"])
+        self.assertEqual(self.raw("GET", "/api/athletes", {"Cookie": cookie}).status, 200)
+        self.assertEqual(self.raw("GET", "/", {"Cookie": cookie}).status, 200)
+
+    def test_cross_site_requests_rejected(self):
+        tok = {"X-Jump-Token": self.app.token}
+        body = json.dumps({"name": "X"})
+        r = self.raw("POST", "/api/athletes", {**tok, "Content-Type": "text/plain"}, body)
+        self.assertEqual(r.status, 403)
+        r = self.raw("POST", "/api/athletes", {**tok, "Content-Type": "application/json", "Origin": "https://malo.example"}, body)
+        self.assertEqual(r.status, 403)
+        r = self.raw("GET", "/api/athletes", {**tok, "Host": "malo.example"})
+        self.assertEqual(r.status, 403)
+
+    def test_simulate_only_in_demo(self):
+        self.app.demo = False
+        try:
+            st, err = self.call("POST", "/api/simulate", {"flight_ms": 500})
+            self.assertEqual(st, 403)
+        finally:
+            self.app.demo = True
 
 
 if __name__ == "__main__":
