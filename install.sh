@@ -73,7 +73,7 @@ mkdir -p "$DEST"
 if [[ "$(realpath "$SRC")" != "$(realpath "$DEST")" ]]; then
     rm -rf "$DEST"
     mkdir -p "$DEST"
-    cp -r "$SRC"/{app.py,server.py,db.py,mat.py,science.py,report.py,demo_seed.py,web,LICENSE,DEDICATORIA.md} "$DEST"/
+    cp -r "$SRC"/{app.py,server.py,db.py,mat.py,science.py,report.py,demo_seed.py,uninstall.sh,web,LICENSE,DEDICATORIA.md} "$DEST"/
     [[ -d "$SRC/docs" ]] && cp -r "$SRC/docs" "$DEST"/
 fi
 ok "Aplicación en $DEST"

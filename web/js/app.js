@@ -2,7 +2,7 @@
 if (new URLSearchParams(location.search).has('mock')) await import('./mock.js');
 
 const { api, connectEvents } = await import('./api.js');
-const { setMeta, META, logoSVG, wordmark, esc, $, $$, creditHTML, siteHTML, author, licenseShort } = await import('./util.js');
+const { setMeta, META, logoSVG, wordmark, esc, $, $$, creditHTML, siteHTML, author, licenseShort, keyLabel, IS_MAC } = await import('./util.js');
 const { store, emit, on } = await import('./store.js');
 const { icon } = await import('./icons.js');
 const { toast } = await import('./ui.js');
@@ -28,7 +28,7 @@ const app = $('#app');
 app.innerHTML = `
   <nav class="side" aria-label="Navegación principal">
     <a class="brand" href="#/live" aria-label="JUMP-CYBERSUTRO, inicio">${logoSVG(40)}${wordmark()}</a>
-    <ul class="nav">${NAV.map((n) => `<li><a href="#/${n.id}" data-nav="${n.id}">${icon(n.icon, 22)}<span>${n.label}</span><kbd>${n.key}</kbd></a></li>`).join('')}</ul>
+    <ul class="nav">${NAV.map((n) => `<li><a href="#/${n.id}" data-nav="${n.id}" title="${n.label} (${keyLabel(n.key)})">${icon(n.icon, 22)}<span>${n.label}</span><kbd>${keyLabel(n.key)}</kbd></a></li>`).join('')}</ul>
     <div class="side-foot">
       <div class="matcard" id="matcard">
         <div class="matcard-row"><span class="led" id="matled"></span><b id="mattxt">Alfombra</b></div>
@@ -51,6 +51,7 @@ function renderMat() {
   $('#matcard').className = 'matcard ' + (c ? 'ok' : 'bad');
   $('#mattxt').textContent = c ? (store.mat.simulated ? 'Alfombra simulada' : 'Alfombra conectada') : 'Alfombra desconectada';
   $('#matdev').textContent = c ? (store.mat.device || 'USB') : 'Revisa el cable USB';
+  $('#matcard').title = `${$('#mattxt').textContent} · ${$('#matdev').textContent}`;
   $('#linktxt').textContent = store.link ? 'Servidor: en línea' : 'Servidor: sin conexión';
   $('#linktxt').className = store.link ? 'link-on' : 'link-off';
 }
@@ -79,7 +80,8 @@ async function route() {
 window.addEventListener('hashchange', route);
 
 document.addEventListener('keydown', (e) => {
-  const i = NAV.findIndex((n) => n.key === e.key);
+  const i = IS_MAC && e.metaKey && /^[1-5]$/.test(e.key) && !e.altKey && !e.shiftKey
+    ? +e.key - 1 : NAV.findIndex((n) => n.key === e.key);
   if (i >= 0) { e.preventDefault(); location.hash = '#/' + NAV[i].id; }
 });
 

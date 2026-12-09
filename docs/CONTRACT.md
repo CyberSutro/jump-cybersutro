@@ -15,6 +15,7 @@ Linux Fedora (Wayland, 1920×1080). Idioma de la interfaz: **español (Chile)**.
 - Frontend: HTML + CSS + JS plano (ES modules, sin build), gráficos con **ECharts 5.6** en `web/vendor/echarts.min.js` (ya está ahí, sin CDN).
 - Ventana: GTK4 + WebKit 6 a pantalla completa (`app.py`).
 - Windows 10/11: `app.py` delega en `app_win.py` (ventana de Microsoft Edge en modo `--app`); PDF con Edge headless (`winplat.py`); alfombra por la API de joystick winmm (`mat_win.py`, mismos canales `K<n>`/`A<n>`). Instalador: PyInstaller + Inno Setup en GitHub Actions.
+- macOS 11+: `app.py` delega en `app_mac.py` (ventana Cocoa + WKWebView por PyObjC); PDF con WKWebView/NSPrintOperation, lanzando el mismo programa con `--print-pdf` (`macplat.py`; Chrome/Edge headless como respaldo); alfombra por IOKit HID Manager (`mat_mac.py`, mismos canales `K<n>`/`A<n>`). Exportaciones a Descargas. Paquete: PyInstaller universal2 → `.dmg`, e `install-mac.sh` en GitHub Actions.
 - PDF: WebKit imprime `web/report.html` a PDF.
 
 ## Estructura y dueños

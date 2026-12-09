@@ -1,5 +1,8 @@
 // Utilidades compartidas (app y reporte): formato es-CL, métricas genéricas, estadística, DOM.
 
+// En el Mac las teclas F1–F5 son de brillo/volumen: los atajos son ⌘1–⌘5 (F1–F5 siguen andando con fn).
+export const IS_MAC = /Mac/.test(navigator.platform || navigator.userAgent);
+export const keyLabel = (fkey) => (IS_MAC && /^F\d$/.test(fkey) ? '⌘' + fkey.slice(1) : fkey);
 export const DEFAULT_AUTHOR = { name: 'Luis Salinas', titles: ['Tecnólogo en Deportes y Recreación', 'Magíster en Ciencias de la Salud y el Deporte', 'Ingeniero en Ciberseguridad'],
   credit: 'Luis Salinas · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad', license: 'GPL-3.0-or-later', website: 'https://adansalinas.cl' };
 export const META = { tests: {}, metrics: {}, app: { name: 'JUMP-CYBERSUTRO', version: '', author: DEFAULT_AUTHOR } };

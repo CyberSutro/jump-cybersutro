@@ -61,9 +61,10 @@ def find_edge():
     return None
 
 
-def print_pdf(url, out, timeout=120):
-    """Imprime `url` a PDF con Edge sin ventana. Lanza RuntimeError si no se pudo."""
-    edge = find_edge()
+def print_pdf(url, out, timeout=120, browser=None):
+    """Imprime `url` a PDF con Edge (o el navegador Chromium `browser`) sin ventana.
+    Lanza RuntimeError si no se pudo."""
+    edge = browser or find_edge()
     if not edge:
         raise RuntimeError("no se encontró Microsoft Edge")
     out = Path(out).resolve()

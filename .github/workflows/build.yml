@@ -1,6 +1,7 @@
-# Pruebas en Linux y Windows; en Windows además arma JUMP-CYBERSUTRO-Setup.exe.
-# Al subir una etiqueta vX.Y.Z publica el instalador en GitHub Releases.
-name: Pruebas e instalador de Windows
+# Pruebas en Linux, Windows y macOS. Arma JUMP-CYBERSUTRO-Setup.exe (Windows) y
+# JUMP-CYBERSUTRO-macOS.dmg (Mac universal: Apple Silicon e Intel) y los prueba instalados.
+# Al subir una etiqueta vX.Y.Z publica ambos en GitHub Releases.
+name: Pruebas e instaladores
 
 on:
   push:
@@ -25,8 +26,6 @@ jobs:
 
   windows:
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -98,11 +97,158 @@ jobs:
             dist/JUMP-CYBERSUTRO-Setup.exe
             selftest/exe/selftest.pdf
 
+  macos:
+    runs-on: macos-latest          # Apple Silicon; el .app es universal2 y se prueba también con Rosetta
+    steps:
+      - uses: actions/checkout@v4
+
+      # Python de python.org: es universal2 (arm64 + x86_64) y funciona desde macOS 11
+      - name: Python 3.13 universal2 (python.org)
+        run: |
+          set -euo pipefail
+          for v in $(curl -fsSL https://www.python.org/ftp/python/ | grep -oE '3\.13\.[0-9]+/' | tr -d / | sort -uV -r); do
+            url="https://www.python.org/ftp/python/$v/python-$v-macos11.pkg"
+            if curl -fsIo /dev/null "$url"; then break; fi
+          done
+          echo "Python $v"
+          curl -fsSLo python.pkg "$url"
+          sudo installer -pkg python.pkg -target /
+          PY=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13
+          lipo -archs "$PY"
+          echo "PY=$PY" >> "$GITHUB_ENV"
+
+      - name: Dependencias (PyObjC + PyInstaller, ruedas universal2)
+        run: |
+          "$PY" -m pip install --upgrade pip
+          "$PY" -m pip install --only-binary=:all: pyobjc-core pyobjc-framework-Cocoa pyobjc-framework-WebKit
+          "$PY" -m pip install pyinstaller pypdf
+
+      - name: Pruebas
+        run: '"$PY" -m unittest discover -s tests -v'
+
+      - name: Versión
+        id: ver
+        run: |
+          v=$("$PY" -c "import server; print(server.APP_VERSION)")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "La etiqueta $GITHUB_REF_NAME no coincide con APP_VERSION $v"; exit 1
+          fi
+
+      - name: Prueba desde el código (ventana + saltos + Excel + PDF con WebKit)
+        run: |
+          code=0; "$PY" app_mac.py --selftest "$PWD/selftest/src" || code=$?
+          cat selftest/src/selftest.txt
+          exit $code
+
+      - name: Armar el programa (PyInstaller, universal2)
+        run: |
+          "$PY" -m PyInstaller --noconfirm --clean --windowed --name JUMP-CYBERSUTRO \
+            --icon packaging/macos/jump-cybersutro.icns \
+            --osx-bundle-identifier cl.cybersutro.JumpCybersutro \
+            --target-arch universal2 \
+            --add-data "web:web" \
+            --hidden-import mat_mac --hidden-import macplat --hidden-import winplat --hidden-import demo_seed \
+            --exclude-module gi --exclude-module tkinter \
+            app_mac.py
+          APP=dist/JUMP-CYBERSUTRO.app
+          P=$APP/Contents/Info.plist
+          v=${{ steps.ver.outputs.version }}
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $v" "$P"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $v" "$P"
+          /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 11.0" "$P" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 11.0" "$P"
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationCategoryType string public.app-category.healthcare-fitness" "$P"
+          /usr/libexec/PlistBuddy -c "Add :NSHumanReadableCopyright string © 2026 Luis Salinas · GPL-3.0-or-later" "$P"
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$P"
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$P"
+          /usr/libexec/PlistBuddy -c "Add :NSDocumentsFolderUsageDescription string JUMP-CYBERSUTRO guarda los reportes PDF en Documentos/JUMP-CYBERSUTRO." "$P"
+          /usr/libexec/PlistBuddy -c "Add :NSDownloadsFolderUsageDescription string JUMP-CYBERSUTRO guarda las exportaciones de Excel y CSV en Descargas." "$P"
+          # firma ad-hoc (obligatoria en Apple Silicon) después de editar Info.plist
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          echo "Arquitecturas:"; lipo -archs "$APP/Contents/MacOS/JUMP-CYBERSUTRO"
+          lipo -archs "$APP/Contents/MacOS/JUMP-CYBERSUTRO" | grep -q x86_64
+          lipo -archs "$APP/Contents/MacOS/JUMP-CYBERSUTRO" | grep -q arm64
+
+      - name: Prueba del programa armado (Apple Silicon)
+        run: |
+          code=0; dist/JUMP-CYBERSUTRO.app/Contents/MacOS/JUMP-CYBERSUTRO --selftest "$PWD/selftest/app" || code=$?
+          cat selftest/app/selftest.txt
+          exit $code
+
+      - name: Prueba del programa armado (Intel, con Rosetta)
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            softwareupdate --install-rosetta --agree-to-license || true
+          fi
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            code=0; arch -x86_64 dist/JUMP-CYBERSUTRO.app/Contents/MacOS/JUMP-CYBERSUTRO --selftest "$PWD/selftest/intel" || code=$?
+            cat selftest/intel/selftest.txt
+            exit $code
+          else
+            echo "::warning::Rosetta no disponible en este runner: no se probó la parte Intel"
+          fi
+
+      - name: Imagen de disco (.dmg)
+        run: |
+          mkdir -p dmg
+          ditto dist/JUMP-CYBERSUTRO.app dmg/JUMP-CYBERSUTRO.app
+          ln -s /Applications dmg/Aplicaciones
+          hdiutil create -volname JUMP-CYBERSUTRO -srcfolder dmg -ov -format UDZO dist/JUMP-CYBERSUTRO-macOS.dmg
+          hdiutil verify dist/JUMP-CYBERSUTRO-macOS.dmg
+
+      - name: Prueba del instalador (install-mac.sh con el .dmg + selftest de la app instalada)
+        run: |
+          JUMP_CYBERSUTRO_DMG="$PWD/dist/JUMP-CYBERSUTRO-macOS.dmg" JUMP_CYBERSUTRO_NO_OPEN=1 bash install-mac.sh
+          APP=/Applications/JUMP-CYBERSUTRO.app
+          [[ -w /Applications ]] || APP="$HOME/Applications/JUMP-CYBERSUTRO.app"
+          code=0; "$APP/Contents/MacOS/JUMP-CYBERSUTRO" --selftest "$PWD/selftest/inst" || code=$?
+          cat selftest/inst/selftest.txt
+          exit $code
+
+      - name: Revisar el PDF (texto y páginas)
+        run: |
+          for d in src app inst; do
+            "$PY" - "selftest/$d/selftest.pdf" <<'EOF'
+          import sys
+          from pypdf import PdfReader
+          r = PdfReader(sys.argv[1])
+          text = "".join(p.extract_text() or "" for p in r.pages)
+          print(sys.argv[1], "páginas:", len(r.pages), "caracteres:", len(text))
+          assert len(r.pages) >= 1, "PDF sin páginas"
+          assert "Prueba macOS" in text, "el PDF no trae el nombre del atleta"
+          assert "CMJ" in text or "Countermovement" in text, "el PDF no trae el test"
+          EOF
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: JUMP-CYBERSUTRO-macOS-${{ steps.ver.outputs.version }}
+          path: |
+            dist/JUMP-CYBERSUTRO-macOS.dmg
+            selftest/**/*.pdf
+            selftest/**/*.png
+            selftest/**/*.txt
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
       - name: Publicar en Releases
-        if: github.ref_type == 'tag'
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:GITHUB_REF_NAME dist\JUMP-CYBERSUTRO-Setup.exe `
-            --title "JUMP-CYBERSUTRO $env:GITHUB_REF_NAME" --notes-file .github\release-notes.md
+          exe=$(find artefactos -name JUMP-CYBERSUTRO-Setup.exe | head -1)
+          dmg=$(find artefactos -name JUMP-CYBERSUTRO-macOS.dmg | head -1)
+          test -n "$exe" && test -n "$dmg"
+          gh release create "$GITHUB_REF_NAME" "$exe" "$dmg" \
+            --title "JUMP-CYBERSUTRO $GITHUB_REF_NAME" --notes-file .github/release-notes.md

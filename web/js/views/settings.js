@@ -1,7 +1,7 @@
 // AJUSTES: estado del equipo, modo demo (simular saltos), atajos y créditos.
 import { api } from '../api.js';
 import { store, on } from '../store.js';
-import { META, esc, $, $$, num, author, licenseShort, logoSVG, wordmark } from '../util.js';
+import { META, esc, $, $$, num, author, licenseShort, logoSVG, wordmark, keyLabel } from '../util.js';
 import { icon } from '../icons.js';
 import { toast } from '../ui.js';
 
@@ -15,7 +15,7 @@ export async function mount(root) {
     <div class="card">
       <h3>${icon('usb', 20)} Prueba de alfombra</h3>
       <p class="demo-note">Muestra en vivo qué sectores detectan el pie, para encontrar las zonas con sensor.</p>
-      <a class="btn accent lg" href="#/mattest">${icon('usb', 20)} ABRIR PRUEBA DE ALFOMBRA (F4)</a>
+      <a class="btn accent lg" href="#/mattest">${icon('usb', 20)} ABRIR PRUEBA DE ALFOMBRA (${keyLabel('F4')})</a>
     </div>
     <div class="card">
       <h3>${icon('usb', 20)} Alfombra de contacto</h3>
@@ -35,7 +35,7 @@ export async function mount(root) {
     <div class="card">
       <h3>${icon('info', 20)} Atajos de teclado</h3>
       <div class="shortcuts">
-        <kbd>F1</kbd><span>Pantalla en vivo</span><kbd>F2</kbd><span>Atletas</span><kbd>F3</kbd><span>Grupos</span><kbd>F4</kbd><span>Prueba de alfombra</span><kbd>F5</kbd><span>Ajustes</span>
+        <kbd>${keyLabel('F1')}</kbd><span>Pantalla en vivo</span><kbd>${keyLabel('F2')}</kbd><span>Atletas</span><kbd>${keyLabel('F3')}</kbd><span>Grupos</span><kbd>${keyLabel('F4')}</kbd><span>Prueba de alfombra</span><kbd>${keyLabel('F5')}</kbd><span>Ajustes</span>
         <kbd>Espacio</kbd><span>Iniciar / pausar captura (en vivo)</span><kbd>Esc</kbd><span>Cerrar ventanas</span>
       </div>
     </div>

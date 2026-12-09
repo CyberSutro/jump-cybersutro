@@ -35,8 +35,9 @@ import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
 APP_NAME = "JUMP-CYBERSUTRO"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 IS_WINDOWS = sys.platform == "win32"
+IS_MAC = sys.platform == "darwin"
 AUTHOR = {
     "name": "Luis Salinas",
     "titles": ["Tecnólogo en Deportes y Recreación", "Magíster en Ciencias de la Salud y el Deporte", "Ingeniero en Ciberseguridad"],
@@ -55,13 +56,25 @@ MIN_STANCE_MS = 800.0
 MIN_MAX_EFFORT_FLIGHT_MS = 255.0
 
 
+def platform_module():
+    """winplat (Windows) o macplat (macOS): carpetas, abrir archivos y PDF propios del sistema."""
+    if IS_WINDOWS:
+        import winplat
+        return winplat
+    import macplat
+    return macplat
+
+
 def data_dir():
-    """Carpeta de datos del usuario: ~/.local/share/jump-cybersutro (Linux, XDG) o
-    %LOCALAPPDATA%\\JUMP-CYBERSUTRO (Windows)."""
+    """Carpeta de datos del usuario: ~/.local/share/jump-cybersutro (Linux, XDG),
+    %LOCALAPPDATA%\\JUMP-CYBERSUTRO (Windows) o ~/Library/Application Support/JUMP-CYBERSUTRO (macOS)."""
     import os
     if IS_WINDOWS:
         import winplat
         d = winplat.local_appdata() / APP_NAME
+    elif IS_MAC:
+        import macplat
+        d = macplat.app_support() / APP_NAME
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
         d = base / "jump-cybersutro"
@@ -70,9 +83,8 @@ def data_dir():
 
 
 def output_dir():
-    if IS_WINDOWS:
-        import winplat
-        out = winplat.documents_dir() / APP_NAME
+    if IS_WINDOWS or IS_MAC:
+        out = platform_module().documents_dir() / APP_NAME
         out.mkdir(parents=True, exist_ok=True)
         return out
     try:
@@ -90,6 +102,9 @@ def open_file(path):
     if IS_WINDOWS:
         import winplat
         winplat.open_file(path)
+    elif IS_MAC:
+        import macplat
+        macplat.open_file(path)
     else:
         subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -172,6 +187,9 @@ class JumpApp:
         elif IS_WINDOWS:
             import mat_win
             self.mat = mat_win.WinMatReader(self.on_mat_event, emit_channels=True)
+        elif IS_MAC:
+            import mat_mac
+            self.mat = mat_mac.MacMatReader(self.on_mat_event, emit_channels=True)
         else:
             self.mat = mat.MatReader(self.on_mat_event, emit_channels=True)
         self.mat.start()
@@ -463,10 +481,9 @@ class JumpApp:
 
     @staticmethod
     def render_pdf(url, out):
-        if IS_WINDOWS:
-            import winplat
+        if IS_WINDOWS or IS_MAC:
             try:
-                winplat.print_pdf(url, out)
+                platform_module().print_pdf(url, out)
             except Exception as e:
                 raise ApiError(500, f"No se pudo generar el PDF: {e}")
             return

@@ -17,6 +17,10 @@ if sys.platform == "win32":          # Windows 10/11: ventana de Microsoft Edge 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import app_win
     sys.exit(app_win.main())
+if sys.platform == "darwin":         # macOS: ventana nativa de Cocoa con WebKit (ver app_mac.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import app_mac
+    sys.exit(app_mac.main())
 
 import gi
 
