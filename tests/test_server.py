@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+"""Pruebas de integración del servidor (API + flujo de saltos simulados)."""
+import json
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.request
+import zipfile
+import io
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import server  # noqa: E402
+
+
+class ServerTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.app, cls.httpd = server.start_server(0, demo=True, db_path=cls.tmp.name + "/t.db", with_mat=False)
+        cls.base = cls.app.base_url
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.tmp.cleanup()
+
+    def call(self, method, path, body=None, raw=False):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(self.base + path, data=data, method=method,
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                payload = r.read()
+                return r.status, (payload if raw else json.loads(payload))
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def test_full_flow(self):
+        st, meta = self.call("GET", "/api/meta")
+        self.assertEqual(st, 200)
+        for t in ("sj", "cmj", "abk", "dj", "rj", "free"):
+            self.assertIn(t, meta["tests"])
+        st, a = self.call("POST", "/api/athletes", {"name": "Adán Prueba", "body_mass": 72})
+        self.assertEqual(st, 200)
+        st, err = self.call("POST", "/api/sessions", {"athlete_id": a["id"], "test_id": "cmj"})
+        self.assertEqual(st, 400)
+        self.assertIn("error", err)
+        st, s = self.call("POST", "/api/sessions", {"athlete_id": a["id"], "test_id": "cmj", "body_mass": 72})
+        self.assertEqual(st, 200)
+        # sin captura activa no se registran saltos
+        self.call("POST", "/api/simulate", {"flight_ms": 500})
+        self.assertEqual(len(self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]), 0)
+        self.call("POST", f"/api/sessions/{s['id']}/capture", {"on": True})
+        for f in (500, 520, 480, 50, 2000):
+            self.call("POST", "/api/simulate", {"flight_ms": f})
+        st, full = self.call("GET", f"/api/sessions/{s['id']}")
+        self.assertEqual(len(full["jumps"]), 3)          # 50 y 2000 ms descartados de plano
+        self.assertAlmostEqual(full["jumps"][0]["metrics"]["height_cm"], 30.66, delta=0.1)
+        self.assertEqual(full["best_jump_id"], full["jumps"][1]["id"])
+        self.assertIn("height_cm", full["stats"])
+        # excluir y borrar
+        j = full["jumps"][1]
+        self.assertTrue(self.call("PATCH", f"/api/jumps/{j['id']}", {"excluded": True})[1]["excluded"])
+        self.assertNotEqual(self.call("GET", f"/api/sessions/{s['id']}")[1]["best_jump_id"], j["id"])
+        self.call("DELETE", f"/api/jumps/{full['jumps'][2]['id']}")
+        self.assertEqual(len(self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]), 2)
+        # historial, sesiones, índices
+        st, hist = self.call("GET", f"/api/athletes/{a['id']}/history?test=cmj&metric=height_cm")
+        self.assertEqual(len(hist), 1)
+        self.assertEqual(hist[0]["n"], 1)
+        st, ss = self.call("GET", f"/api/athletes/{a['id']}/sessions")
+        self.assertEqual(ss[0]["id"], s["id"])
+        self.assertEqual(self.call("GET", f"/api/athletes/{a['id']}/indices")[0], 200)
+        # exportar
+        st, csv = self.call("GET", f"/api/sessions/{s['id']}/export.csv", raw=True)
+        self.assertIn("Adán Prueba", csv.decode("utf-8-sig"))
+        st, xl = self.call("GET", f"/api/sessions/{s['id']}/export.xlsx", raw=True)
+        self.assertIn("xl/worksheets/sheet1.xml", zipfile.ZipFile(io.BytesIO(xl)).namelist())
+        # estado y cierre
+        self.assertEqual(self.call("GET", "/api/state")[1]["session"]["id"], s["id"])
+        self.assertTrue(self.call("POST", f"/api/sessions/{s['id']}/close")[1]["closed"])
+        self.assertIsNone(self.call("GET", "/api/state")[1]["session"])
+        self.assertEqual(self.call("POST", f"/api/sessions/{s['id']}/capture", {"on": True})[0], 409)
+
+    def test_reactive_contact(self):
+        a = self.call("POST", "/api/athletes", {"name": "Reactivo"})[1]
+        s = self.call("POST", "/api/sessions", {"athlete_id": a["id"], "test_id": "rj", "body_mass": 70})[1]
+        self.call("POST", f"/api/sessions/{s['id']}/capture", {"on": True})
+        self.call("POST", "/api/simulate", {"flight_ms": 300})                  # primer salto: sin contacto previo
+        for _ in range(4):
+            self.call("POST", "/api/simulate", {"flight_ms": 300, "contact_ms": 200})
+        jumps = self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]
+        self.assertIsNone(jumps[0]["contact_ms"])
+        self.assertEqual(jumps[1]["contact_ms"], 200)
+
+    def test_single_test_requires_stance(self):
+        a = self.call("POST", "/api/athletes", {"name": "Quieto"})[1]
+        s = self.call("POST", "/api/sessions", {"athlete_id": a["id"], "test_id": "cmj", "body_mass": 70})[1]
+        self.call("POST", f"/api/sessions/{s['id']}/capture", {"on": True})
+        self.call("POST", "/api/simulate", {"flight_ms": 420})                     # desde apoyo: válido
+        self.call("POST", "/api/simulate", {"flight_ms": 400, "contact_ms": 300})  # rebote: excluido
+        jumps = self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]
+        self.assertFalse(jumps[0]["excluded"])
+        self.assertTrue(jumps[1]["excluded"])
+        self.assertIn("quieta", jumps[1]["exclusion_reason"])
+        self.call("POST", "/api/simulate", {"flight_ms": 216})                     # reacomodo: excluido
+        jumps = self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]
+        self.assertTrue(jumps[2]["excluded"])
+        self.assertIn("reacomodo", jumps[2]["exclusion_reason"])
+
+    def test_sse_receives_events(self):
+        got = []
+
+        def listen():
+            with urllib.request.urlopen(self.base + "/api/events", timeout=5) as r:
+                for line in r:
+                    got.append(line.decode().strip())
+                    if line.startswith(b"event: landing"):
+                        return
+        th = threading.Thread(target=listen, daemon=True)
+        th.start()
+        time.sleep(0.3)
+        self.call("POST", "/api/simulate", {"flight_ms": 400})
+        th.join(5)
+        self.assertIn("event: contact", got)
+        self.assertIn("event: landing", got)
+
+    def test_static_and_traversal(self):
+        with urllib.request.urlopen(self.base + "/vendor/echarts.min.js") as r:
+            self.assertEqual(r.status, 200)
+        st, _ = self.call("GET", "/../server.py")
+        self.assertEqual(st, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()
