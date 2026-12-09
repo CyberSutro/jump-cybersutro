@@ -154,16 +154,18 @@ jobs:
           APP=dist/JUMP-CYBERSUTRO.app
           P=$APP/Contents/Info.plist
           v=${{ steps.ver.outputs.version }}
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $v" "$P"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $v" "$P"
-          /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 11.0" "$P" 2>/dev/null \
-            || /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 11.0" "$P"
-          /usr/libexec/PlistBuddy -c "Add :LSApplicationCategoryType string public.app-category.healthcare-fitness" "$P"
-          /usr/libexec/PlistBuddy -c "Add :NSHumanReadableCopyright string © 2026 Luis Salinas · GPL-3.0-or-later" "$P"
-          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$P"
-          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$P"
-          /usr/libexec/PlistBuddy -c "Add :NSDocumentsFolderUsageDescription string JUMP-CYBERSUTRO guarda los reportes PDF en Documentos/JUMP-CYBERSUTRO." "$P"
-          /usr/libexec/PlistBuddy -c "Add :NSDownloadsFolderUsageDescription string JUMP-CYBERSUTRO guarda las exportaciones de Excel y CSV en Descargas." "$P"
+          # plutil -replace crea la clave o la reemplaza si ya existe
+          plutil -replace CFBundleShortVersionString -string "$v" "$P"
+          plutil -replace CFBundleVersion -string "$v" "$P"
+          plutil -replace LSMinimumSystemVersion -string "11.0" "$P"
+          plutil -replace LSApplicationCategoryType -string "public.app-category.healthcare-fitness" "$P"
+          plutil -replace NSHumanReadableCopyright -string "© 2026 Luis Salinas · GPL-3.0-or-later" "$P"
+          plutil -replace NSHighResolutionCapable -bool YES "$P"
+          plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking": true}' "$P"
+          plutil -replace NSDocumentsFolderUsageDescription -string "JUMP-CYBERSUTRO guarda los reportes PDF en Documentos/JUMP-CYBERSUTRO." "$P"
+          plutil -replace NSDownloadsFolderUsageDescription -string "JUMP-CYBERSUTRO guarda las exportaciones de Excel y CSV en Descargas." "$P"
+          plutil -lint "$P"
+          plutil -p "$P"
           # firma ad-hoc (obligatoria en Apple Silicon) después de editar Info.plist
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
