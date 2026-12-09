@@ -104,6 +104,14 @@ def download(base_url, token, path):
 
 
 # ---------------------------------------------------------------- ventana principal
+# PyObjC necesita la firma del bloque decisionHandler (void (^)(WKNavigationActionPolicy)) para
+# poder llamarlo desde Python; los índices cuentan self y _cmd (el bloque es el argumento 4).
+objc.registerMetaDataForSelector(
+    b"NSObject", b"webView:decidePolicyForNavigationAction:decisionHandler:",
+    {"arguments": {4: {"callable": {"retval": {"type": b"v"},
+                                    "arguments": {0: {"type": b"^v"}, 1: {"type": b"q"}}}}}})
+
+
 def _protocols(*names):
     out = []
     for n in names:
