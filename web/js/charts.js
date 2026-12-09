@@ -1,6 +1,6 @@
 // Temas ECharts propios ("cyber-dark" para la app, "cyber-light" para el reporte) y constructores de gráficos.
 // Paleta validada (OKLCH/CVD) contra la superficie de cada tema.
-import { META, num, fmt, mLabel, mUnit, mDec, mHib, fDate, fShort, parseDate } from './util.js';
+import { META, esc, num, fmt, mLabel, mUnit, mDec, mHib, fDate, fShort, parseDate } from './util.js';
 
 const echarts = window.echarts;
 const FONT = '"Inter", "Adwaita Sans", "Cantarell", system-ui, sans-serif';
@@ -155,7 +155,7 @@ export function groupBars(rows, k, stats, { mode = 'dark', print = false } = {})
     grid: { left: 8, right: print ? 40 : 56, top: print ? 26 : 34, bottom: 4, containLabel: true },
     tooltip: { trigger: 'item', formatter: (it) => {
       const r = it.data.row;
-      return `<div style="font-weight:700;margin-bottom:4px">${r.rank}. ${r.name}</div>`
+      return `<div style="font-weight:700;margin-bottom:4px">${r.rank}. ${esc(r.name)}</div>`
         + tipRow(it.color, 'Mejor', fmt(r.best, k, true)) + tipRow(p.mute, 'Puntaje z', r.z == null ? '—' : num(r.z, 2))
         + tipRow(p.mute, '% de la media', r.pct_of_mean == null ? '—' : num(r.pct_of_mean, 0) + ' %') + tipRow(p.mute, 'Sesiones', r.n_sessions);
     } },
@@ -181,7 +181,7 @@ export function radarProfile(row, tests, { mode = 'dark', print = false, title =
   return {
     animation: !print, animationDuration: 450,
     title: title ? { text: title, left: 'center', top: 0, textStyle: { fontSize: print ? 10 : 14, fontWeight: 700, color: p.text } } : undefined,
-    tooltip: print ? undefined : { trigger: 'item', formatter: () => `<div style="font-weight:700;margin-bottom:4px">${row.name}</div>`
+    tooltip: print ? undefined : { trigger: 'item', formatter: () => `<div style="font-weight:700;margin-bottom:4px">${esc(row.name)}</div>`
       + tests.map((c, i) => tipRow(p.a, ind[i].name, zs[i] == null ? 'sin dato' : `z ${zs[i] > 0 ? '+' : ''}${num(zs[i], 2)} · ${fmt(row.cells[c.test_id].value, c.metric, true)}`)).join('') },
     radar: { indicator: ind, radius: print ? '62%' : '66%', center: ['50%', title ? '56%' : '52%'], splitNumber: 5, shape: 'polygon',
       axisName: { color: p.text2, fontSize: print ? 8 : 12, fontWeight: 600 },
@@ -200,7 +200,7 @@ export function zBars(rows, { mode = 'dark', print = false } = {}) {
   return {
     animation: !print, animationDuration: 450,
     grid: { left: 8, right: print ? 36 : 48, top: 10, bottom: 4, containLabel: true },
-    tooltip: print ? undefined : { trigger: 'item', formatter: (it) => `<b>${it.name}</b><br>z global ${num(it.value, 2)} · ${it.data.n} tests` },
+    tooltip: print ? undefined : { trigger: 'item', formatter: (it) => `<b>${esc(it.name)}</b><br>z global ${num(it.value, 2)} · ${it.data.n} tests` },
     xAxis: { type: 'value', min: (v) => Math.min(-1, Math.floor(v.min * 2) / 2), max: (v) => Math.max(1, Math.ceil(v.max * 2) / 2), axisLabel: { fontSize: print ? 9 : 12 }, name: 'z', splitNumber: 6 },
     yAxis: { type: 'category', data: list.map((r) => r.name), axisLabel: { fontSize: print ? 9 : 13, color: p.text, width: print ? 120 : 170, overflow: 'truncate' }, axisLine: { show: false } },
     series: [{ type: 'bar', barMaxWidth: print ? 14 : 24, data: list.map((r) => ({ value: r.z_global, n: r.n_tests,

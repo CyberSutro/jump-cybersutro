@@ -217,6 +217,9 @@ input[type=range] { height: 28px; padding: 0; background: none; border: 0; accen
 .test-tile:hover { border-color: #3A4A60; }
 .test-tile.on { border-color: var(--cyan); background: var(--cyan-t); box-shadow: 0 0 0 1px var(--cyan) inset; }
 .test-tile.on b { color: var(--cyan); }
+.test-grid.compact { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.test-grid.compact .test-tile { min-height: 0; padding: 8px 6px; text-align: center; }
+.test-grid.compact .test-tile b { font-size: 15px; }
 .protocol { border: 1px solid var(--border); border-radius: 14px; background: rgba(13, 19, 26, .7); padding: 0 14px; }
 .protocol summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; height: 44px; font-weight: 620; font-size: 14px; color: var(--text); }
 .protocol summary::-webkit-details-marker { display: none; }

@@ -172,6 +172,11 @@ export async function mount(root) {
         <div><small>Carga extra</small><b>${num(s.extra_mass || 0, 1)} kg</b></div>
         ${s.drop_height_cm != null ? `<div><small>Altura de caída</small><b>${num(s.drop_height_cm, 0)} cm</b></div>` : ''}
       </div>
+      <section class="field">
+        <div class="field-h"><span>Cambiar test</span><small class="muted">sin terminar la evaluación</small></div>
+        <div class="test-grid compact">${Object.entries(META.tests).map(([id, x]) => `<button class="test-tile${id === s.test_id ? ' on' : ''}" data-t="${id}" aria-pressed="${id === s.test_id}" title="${esc(x.name)}">
+          <b>${esc(x.short || id)}</b></button>`).join('')}</div>
+      </section>
       ${protocolBox(t)}
       <div class="setup-actions">
         <button class="btn xl ${store.capturing ? 'warn' : 'primary'}" id="cap" aria-keyshortcuts="Space">
@@ -182,6 +187,7 @@ export async function mount(root) {
       </div>`;
     $('#cap', el).onclick = toggleCapture;
     $('#end', el).onclick = endSession;
+    $$('[data-t]', el).forEach((b) => b.onclick = () => switchTest(b.dataset.t));
     $('#sim', el)?.addEventListener('click', () => api.simulate(Math.round(430 + Math.random() * 160), usesContact(s.test_id) ? Math.round(170 + Math.random() * 70) : null).catch((e) => toast(esc(e.message), 'error')));
     $('details.protocol', el).addEventListener('toggle', (e) => savePrefs({ protoClosed: !e.target.open }));
   }
@@ -200,6 +206,41 @@ export async function mount(root) {
       renderAll(); loadPR();
     } catch (e) { toast(esc(e.message), 'error'); btn.disabled = false; }
   }
+  // Cambia de test en medio de la evaluación: guarda la sesión del test actual y abre otra
+  // para el mismo atleta (misma masa, carga y notas), manteniendo el estado de captura.
+  // Si la sesión actual no tiene saltos, se descarta para no dejar sesiones vacías.
+  let switching = false;
+  async function switchTest(newTest) {
+    const s = sess(); if (!s || switching || newTest === s.test_id) return;
+    const t = testInfo(newTest);
+    let drop = null;
+    if (t.needs_drop_height) {
+      drop = await modal({
+        title: `Altura de caída · ${t.short}`,
+        body: `<form class="form" onsubmit="return false"><label>Altura del cajón (cm)<input id="dhq" type="number" step="1" min="5" max="120" value="${s.drop_height_cm ?? store.prefs.drop ?? 40}"></label></form>`,
+        actions: [{ label: 'Cancelar', cls: 'ghost' }, { label: `Cambiar a ${esc(t.short)}`, cls: 'primary', run: (w) => +w.querySelector('#dhq').value || false }],
+        onMount: (w) => w.querySelector('#dhq').addEventListener('keydown', (e) => { if (e.key === 'Enter') w.querySelector('footer .primary').click(); }),
+      });
+      if (!drop) return;
+      savePrefs({ drop });
+    }
+    switching = true;
+    const wasCapturing = store.capturing, n = s.jumps?.length || 0, prev = testInfo(s.test_id).short;
+    try {
+      // Crear la nueva sesión cierra la activa en el servidor; así no hay parpadeo de "sin sesión".
+      if (!n) await api.deleteSession(s.id);
+      const ns = await api.createSession({ athlete_id: s.athlete_id, test_id: newTest, body_mass: s.body_mass,
+        extra_mass: s.extra_mass || 0, drop_height_cm: drop, notes: s.notes || '' });
+      store.session = ns; S.testId = newTest; savePrefs({ testId: newTest });
+      S.last = null; S.provisional = null; S.pr = null; S.prKey = '';
+      if (wasCapturing) await api.capture(ns.id, true);
+      store.capturing = wasCapturing;
+      renderAll(); loadPR();
+      toast(n ? `${esc(prev)} guardado (${n} salto${n === 1 ? '' : 's'}). Ahora: <b>${esc(t.short)}</b>.` : `Ahora: <b>${esc(t.short)}</b>.`, 'ok');
+    } catch (e) { toast(esc(e.message), 'error'); }
+    finally { switching = false; }
+  }
+
   async function toggleCapture() {
     const s = sess(); if (!s) return;
     try { const want = !store.capturing; await api.capture(s.id, want); store.capturing = want; renderSetup(); renderHead(); }

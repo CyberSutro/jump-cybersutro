@@ -32,7 +32,7 @@ import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
 APP_NAME = "JUMP-CYBERSUTRO"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 AUTHOR = {
     "name": "Luis Salinas",
     "titles": ["Tecnólogo en Deportes y Recreación", "Magíster en Ciencias de la Salud y el Deporte", "Ingeniero en Ciberseguridad"],
@@ -411,7 +411,7 @@ class JumpApp:
         s, title, head, rows = self.export_rows(sid)
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";")
-        w.writerow([title])
+        w.writerow(["'" + title if title[:1] in "=+-@\t\r" else title])
         w.writerow(head)
         for r in rows:
             w.writerow([str(v).replace(".", ",") if isinstance(v, float) else v for v in r])
@@ -786,7 +786,30 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def allowed(self, method):
+        """Defensa del servidor local frente a páginas web ajenas abiertas en cualquier navegador.
+
+        - Host debe ser 127.0.0.1/localhost con nuestro puerto: bloquea el «DNS rebinding»
+          (un dominio externo que pasa a apuntar a 127.0.0.1 para leer los datos de los atletas).
+        - En peticiones que modifican datos, el Origin (si viene) debe ser el de la propia app y el
+          cuerpo debe ser JSON: un formulario o fetch «simple» desde otro sitio no puede crear ni
+          cambiar nada.
+        """
+        port = self.server.server_address[1]
+        if self.headers.get("Host", "") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            return False
+        if method != "GET":
+            origin = self.headers.get("Origin")
+            if origin is not None and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+                return False
+            if int(self.headers.get("Content-Length") or 0) and \
+                    self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+                return False
+        return True
+
     def handle_api(self, method):
+        if not self.allowed(method):
+            return self.send_json(403, {"error": "Petición rechazada"})
         u = urlparse(self.path)
         q = parse_qs(u.query)
         if method == "GET" and u.path == "/api/events":
@@ -849,6 +872,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.app.clients.remove(q)
 
     def static(self):
+        if not self.allowed("GET"):
+            return self.send_json(403, {"error": "Petición rechazada"})
         path = urlparse(self.path).path
         if path == "/":
             path = "/index.html"
