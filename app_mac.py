@@ -149,6 +149,7 @@ class NavDelegate(NSObject, protocols=_protocols("WKNavigationDelegate", "WKUIDe
             return True
         return False
 
+    @objc.typedSelector(b"v@:@@@?")
     def webView_decidePolicyForNavigationAction_decisionHandler_(self, view, action, handler):
         handler(WK_CANCEL if self.intercept(action.request().URL()) else WK_ALLOW)
 
