@@ -237,13 +237,19 @@ class TestReaderIO(unittest.TestCase):
         try:
             self.assertTrue(wait_for(lambda: r.pipes))
             w = r.pipes[0]
-            now = time.time()
-            os.write(w, ev_bytes(now - 2.0, mat.EV_KEY, 295, 1))
-            os.write(w, ev_bytes(now - 1.0, mat.EV_KEY, 295, 0))
-            os.write(w, ev_bytes(now - 0.5, mat.EV_KEY, 295, 1))
+            # Como el kernel, cada evento lleva la hora real en que ocurre (el lector avanza su reloj
+            # con time.time(); eventos con hora del pasado quedarían comprimidos en un instante).
+            t_on = time.time()
+            os.write(w, ev_bytes(t_on, mat.EV_KEY, 295, 1))
+            time.sleep(0.35)
+            t_off = time.time()
+            os.write(w, ev_bytes(t_off, mat.EV_KEY, 295, 0))
+            time.sleep(0.5)
+            t_land = time.time()
+            os.write(w, ev_bytes(t_land, mat.EV_KEY, 295, 1))
             self.assertTrue(wait_for(lambda: any(e["type"] == "landing" for e in ev)))
             land = [e for e in ev if e["type"] == "landing"][0]
-            self.assertAlmostEqual(land["flight_ms"], 500, delta=0.5)
+            self.assertAlmostEqual(land["flight_ms"], (t_land - t_off) * 1000, delta=0.5)
             os.close(w)  # "desenchufar"
             self.assertTrue(wait_for(lambda: len(r.pipes) >= 2))
         finally:
