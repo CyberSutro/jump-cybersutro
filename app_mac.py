@@ -232,6 +232,8 @@ class AppDelegate(NSObject):
         self.window.setBackgroundColor_(NSColor.colorWithSRGBRed_green_blue_alpha_(0.04, 0.06, 0.09, 1.0))
         self.window.setCollectionBehavior_(NSWindowCollectionBehaviorFullScreenPrimary)
         self.window.setReleasedWhenClosed_(False)
+        # la interfaz está pensada desde 1280×720: más chica se cortaría (salvo pantallas más pequeñas)
+        self.window.setContentMinSize_((min(1240, frame.size.width), min(700, frame.size.height)))
         self.bridge = Bridge.alloc().initWithBase_token_(self.core.base_url, self.core.token)
         self.view = new_webview(self.window.contentView().bounds(), self.bridge)
         self.view.setAutoresizingMask_(18)               # ancho y alto flexibles
