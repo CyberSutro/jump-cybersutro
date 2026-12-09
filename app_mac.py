@@ -36,11 +36,10 @@ from AppKit import (  # noqa: E402
     NSWindowStyleMaskResizable, NSWindowStyleMaskTitled, NSWorkspace,
 )
 from Foundation import NSURL, NSMakeRect, NSObject, NSTimer, NSURLRequest  # noqa: E402
-from WebKit import WKWebView, WKWebViewConfiguration  # noqa: E402
+from WebKit import WKUserScript, WKWebView, WKWebViewConfiguration  # noqa: E402
 
 import server  # noqa: E402
 
-WK_ALLOW, WK_CANCEL = 1, 0          # WKNavigationActionPolicy / WKNavigationResponsePolicy
 A4_PT = (595.28, 841.89)
 MARGIN_PT = 34.0                    # 12 mm, igual que en Linux
 PDF_TIMEOUT_S = 45
@@ -67,9 +66,112 @@ def redirect_output():
         print(f"\n--- {time.strftime('%Y-%m-%d %H:%M:%S')} · {server.APP_NAME} {server.APP_VERSION}", file=log)
 
 
-def new_webview(frame):
+# Puente entre la página y la app. Sin bloques de Objective-C (PyObjC no siempre trae su firma):
+# la página avisa por window.webkit.messageHandlers.jump.postMessage y la app solo actúa sobre
+# mensajes del marco principal del servidor local, validados otra vez en Python.
+BRIDGE_JS = r"""(function () {
+  if (window.__jump) return;
+  const post = (m) => { try { window.webkit.messageHandlers.jump.postMessage(m); } catch (e) {} };
+  window.__jump = { post };
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    let u;
+    try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (u.origin === location.origin) {
+      if (/^\/api\/sessions\/\d+\/export\.(xlsx|csv)$/.test(u.pathname)) {
+        e.preventDefault(); post({ type: 'download', path: u.pathname });
+      }
+      return;
+    }
+    if (u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'mailto:') {
+      e.preventDefault(); post({ type: 'open', url: u.href });
+    }
+  }, true);
+  const t = setInterval(() => {
+    if (document.body && document.body.dataset.ready === '1') { clearInterval(t); post({ type: 'ready' }); }
+  }, 200);
+})();"""
+WK_INJECT_AT_DOCUMENT_END = 1
+
+
+def _protocols(*names):
+    out = []
+    for n in names:
+        try:
+            out.append(objc.protocolNamed(n))
+        except Exception:
+            pass
+    return out
+
+
+class Bridge(NSObject, protocols=_protocols("WKScriptMessageHandler", "WKUIDelegate")):
+    """Recibe los mensajes de la página: enlaces externos, exportaciones, «reporte listo» y
+    resultados de JavaScript (pruebas)."""
+
+    def initWithBase_token_(self, base_url, token):
+        self = objc.super(Bridge, self).init()
+        if self is not None:
+            self.base_url, self.token = base_url, token
+            self.on_ready = None
+            self.results, self.waiters = {}, {}
+        return self
+
+    @objc.python_method
+    def trusted(self, msg):
+        try:
+            frame = msg.frameInfo()
+            url = str(frame.request().URL().absoluteString())
+            return bool(frame.isMainFrame()) and url.startswith(self.base_url + "/")
+        except Exception:
+            return False
+
+    def userContentController_didReceiveScriptMessage_(self, _ucc, msg):
+        try:
+            if not self.trusted(msg):
+                return
+            body = msg.body()
+            kind = str(body.get("type", "")) if body is not None else ""
+            if kind == "download":
+                path = str(body.get("path", ""))
+                if EXPORT_RE.match(path):
+                    threading.Thread(target=download, args=(self.base_url, self.token, path), daemon=True).start()
+            elif kind == "open":
+                url = str(body.get("url", ""))
+                if url.startswith(("http://", "https://", "mailto:")):
+                    NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(url))
+            elif kind == "ready":
+                if self.on_ready:
+                    self.on_ready()
+            elif kind == "eval":
+                rid = int(body.get("id", -1))
+                self.results[rid] = str(body.get("value", ""))
+                ev = self.waiters.pop(rid, None)
+                if ev:
+                    ev.set()
+        except Exception:
+            traceback.print_exc()
+
+    def webView_createWebViewWithConfiguration_forNavigationAction_windowFeatures_(self, view, cfg, action, feats):
+        # window.open / target="_blank": nunca otra ventana dentro de la app
+        try:
+            url = action.request().URL()
+            s = str(url.absoluteString()) if url is not None else ""
+            if s.startswith(("http://", "https://", "mailto:")) and not s.startswith(self.base_url + "/"):
+                NSWorkspace.sharedWorkspace().openURL_(url)
+        except Exception:
+            traceback.print_exc()
+        return None
+
+
+def new_webview(frame, bridge):
     cfg = WKWebViewConfiguration.alloc().init()
+    ucc = cfg.userContentController()
+    ucc.addUserScript_(WKUserScript.alloc().initWithSource_injectionTime_forMainFrameOnly_(
+        BRIDGE_JS, WK_INJECT_AT_DOCUMENT_END, True))
+    ucc.addScriptMessageHandler_name_(bridge, "jump")
     view = WKWebView.alloc().initWithFrame_configuration_(frame, cfg)
+    view.setUIDelegate_(bridge)
     try:
         view.setValue_forKey_(False, "drawsBackground")   # sin destello blanco al cargar
     except Exception:
@@ -104,69 +206,13 @@ def download(base_url, token, path):
 
 
 # ---------------------------------------------------------------- ventana principal
-# PyObjC necesita la firma del bloque decisionHandler (void (^)(WKNavigationActionPolicy)) para
-# poder llamarlo desde Python; los índices cuentan self y _cmd (el bloque es el argumento 4).
-objc.registerMetaDataForSelector(
-    b"NSObject", b"webView:decidePolicyForNavigationAction:decisionHandler:",
-    {"arguments": {4: {"callable": {"retval": {"type": b"v"},
-                                    "arguments": {0: {"type": b"^v"}, 1: {"type": b"q"}}}}}})
-
-
-def _protocols(*names):
-    out = []
-    for n in names:
-        try:
-            out.append(objc.protocolNamed(n))
-        except Exception:
-            pass
-    return out
-
-
-class NavDelegate(NSObject, protocols=_protocols("WKNavigationDelegate", "WKUIDelegate")):
-    """Enlaces externos → navegador del sistema; exportaciones → carpeta Descargas."""
-
-    def initWithApp_(self, core):
-        self = objc.super(NavDelegate, self).init()
-        if self is not None:
-            self.core = core
-        return self
-
-    @objc.python_method
-    def intercept(self, url):
-        """True si la URL no debe abrirse dentro de la ventana."""
-        if url is None:
-            return False
-        s = str(url.absoluteString())
-        if s.startswith(self.core.base_url + "/"):
-            path = urlparse(s).path
-            if EXPORT_RE.match(path):
-                threading.Thread(target=download, args=(self.core.base_url, self.core.token, path),
-                                 daemon=True).start()
-                return True
-            return False
-        if s.startswith(("http://", "https://", "mailto:")):
-            NSWorkspace.sharedWorkspace().openURL_(url)
-            return True
-        return False
-
-    @objc.typedSelector(b"v@:@@@?")
-    def webView_decidePolicyForNavigationAction_decisionHandler_(self, view, action, handler):
-        handler(WK_CANCEL if self.intercept(action.request().URL()) else WK_ALLOW)
-
-    def webView_createWebViewWithConfiguration_forNavigationAction_windowFeatures_(self, view, cfg, action, feats):
-        # target="_blank": nunca otra ventana dentro de la app
-        url = action.request().URL()
-        if url is not None and not self.intercept(url):
-            NSWorkspace.sharedWorkspace().openURL_(url)
-        return None
-
-
 class AppDelegate(NSObject):
     def initWithArgs_(self, args):
         self = objc.super(AppDelegate, self).init()
         if self is not None:
             self.args = args
-            self.core = self.httpd = self.window = self.view = self.nav = None
+            self.core = self.httpd = self.window = self.view = self.bridge = None
+            self.eval_id = 0
             self.selftest_result = None
         return self
 
@@ -186,11 +232,9 @@ class AppDelegate(NSObject):
         self.window.setBackgroundColor_(NSColor.colorWithSRGBRed_green_blue_alpha_(0.04, 0.06, 0.09, 1.0))
         self.window.setCollectionBehavior_(NSWindowCollectionBehaviorFullScreenPrimary)
         self.window.setReleasedWhenClosed_(False)
-        self.view = new_webview(self.window.contentView().bounds())
+        self.bridge = Bridge.alloc().initWithBase_token_(self.core.base_url, self.core.token)
+        self.view = new_webview(self.window.contentView().bounds(), self.bridge)
         self.view.setAutoresizingMask_(18)               # ancho y alto flexibles
-        self.nav = NavDelegate.alloc().initWithApp_(self.core)
-        self.view.setNavigationDelegate_(self.nav)
-        self.view.setUIDelegate_(self.nav)
         self.window.setContentView_(self.view)
         self.view.loadRequest_(NSURLRequest.requestWithURL_(
             NSURL.URLWithString_(f"{self.core.base_url}/?k={self.core.token}")))
@@ -248,7 +292,7 @@ class AppDelegate(NSObject):
                 time.sleep(0.2)
             lines.append(f"window_connected={bool(app.clients)}")
             time.sleep(2)                                   # deja que la interfaz termine de dibujar
-            nav = self.js("document.querySelectorAll('.nav a').length")
+            nav = int(self.js("document.querySelectorAll('.nav a').length") or 0)
             lines.append(f"nav_items={nav}")
             self.snap(out / "ventana-inicio.png")
             self.js("location.hash = '#/athletes'")
@@ -317,33 +361,50 @@ class AppDelegate(NSObject):
         def done(image, err):
             try:
                 if image is not None:
-                    from AppKit import NSBitmapImageRep, NSBitmapImageFileTypePNG
+                    from AppKit import NSBitmapImageFileTypePNG, NSBitmapImageRep
                     rep = NSBitmapImageRep.imageRepWithData_(image.TIFFRepresentation())
                     rep.representationUsingType_properties_(NSBitmapImageFileTypePNG, {}).writeToFile_atomically_(
                         str(path), True)
+            except Exception:
+                traceback.print_exc()
             finally:
                 self.snap_done.set()
-        self.view.takeSnapshotWithConfiguration_completionHandler_(None, done)
+        try:
+            self.view.takeSnapshotWithConfiguration_completionHandler_(None, done)
+        except Exception:
+            traceback.print_exc()
+            self.snap_done.set()
 
     def evalJS_(self, script):
-        def done(value, err):
-            self.js_result = (value, err)
-            self.js_done.set()
-        self.view.evaluateJavaScript_completionHandler_(script, done)
+        try:
+            self.view.evaluateJavaScript_completionHandler_(script, None)
+        except Exception:
+            traceback.print_exc()
 
     @objc.python_method
-    def js(self, script, timeout=10):
-        """Evalúa JavaScript en la ventana desde el hilo de la prueba."""
-        self.js_done, self.js_result = threading.Event(), (None, None)
+    def js(self, expr, timeout=10):
+        """Evalúa una expresión JavaScript en la ventana (desde el hilo de la prueba); devuelve texto."""
+        self.eval_id += 1
+        rid, ev = self.eval_id, threading.Event()
+        self.bridge.waiters[rid] = ev
+        script = ("window.__jump.post({type: 'eval', id: %d, value: String((function () {"
+                  " try { return (%s); } catch (e) { return 'ERR:' + e; } })())})" % (rid, expr))
         self.performSelectorOnMainThread_withObject_waitUntilDone_("evalJS:", script, False)
-        self.js_done.wait(timeout)
-        return self.js_result[0]
+        ev.wait(timeout)
+        return self.bridge.results.pop(rid, None)
 
     @objc.python_method
     def snap(self, path, timeout=10):
         self.snap_done = threading.Event()
         self.performSelectorOnMainThread_withObject_waitUntilDone_("snapshot:", str(path), False)
         self.snap_done.wait(timeout)
+        if not Path(path).exists():                    # respaldo: captura de la ventana con screencapture
+            import subprocess
+            try:
+                wid = int(self.window.windowNumber())
+                subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{wid}", str(path)], timeout=20)
+            except Exception:
+                traceback.print_exc()
 
 
 def menu_item(title, action, key="", mods=NSEventModifierFlagCommand, target=None):
@@ -412,7 +473,7 @@ class PdfJob(NSObject):
         self = objc.super(PdfJob, self).init()
         if self is not None:
             self.url, self.out = url, Path(out).resolve()
-            self.error, self.ok, self.waited, self.started = None, False, 0.0, False
+            self.error, self.ok, self.started = None, False, False
         return self
 
     @objc.python_method
@@ -421,30 +482,22 @@ class PdfJob(NSObject):
         self.window = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
             NSMakeRect(-10000, -10000, w, h), 0, NSBackingStoreBuffered, False)
         self.window.setReleasedWhenClosed_(False)
-        self.view = new_webview(NSMakeRect(0, 0, w, h))
+        u = urlparse(self.url)
+        self.bridge = Bridge.alloc().initWithBase_token_(f"{u.scheme}://{u.netloc}", "")
+        self.bridge.on_ready = self.ready
+        self.view = new_webview(NSMakeRect(0, 0, w, h), self.bridge)
         self.window.setContentView_(self.view)
         self.window.setAlphaValue_(0.0)
         self.window.orderBack_(None)
         self.view.loadRequest_(NSURLRequest.requestWithURL_(NSURL.URLWithString_(self.url)))
-        NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(0.25, self, "poll:", None, True)
 
-    def poll_(self, timer):
+    @objc.python_method
+    def ready(self):
+        """La página marcó body.dataset.ready = "1": se deja terminar el dibujo y se imprime."""
         if self.started:
             return
-        self.waited += 0.25
-        if self.waited > PDF_TIMEOUT_S:
-            timer.invalidate()
-            self.finish_("la página del reporte no terminó de cargar")
-            return
-
-        def got(value, err):
-            if not self.started and value is not None and str(value) == "1":
-                self.started = True
-                timer.invalidate()
-                NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
-                    0.3, self, "printNow:", None, False)
-        self.view.evaluateJavaScript_completionHandler_(
-            "String(document.body && document.body.dataset.ready || '')", got)
+        self.started = True
+        NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(0.4, self, "printNow:", None, False)
 
     def printNow_(self, _timer):
         try:
@@ -479,7 +532,7 @@ class PdfJob(NSObject):
 
     def timeout_(self, _timer):
         if not self.ok:
-            self.finish_("tiempo agotado")
+            self.finish_("tiempo agotado" if self.started else "la página del reporte no terminó de cargar")
 
     def finish_(self, err):
         self.error = err
