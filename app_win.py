@@ -61,7 +61,7 @@ def selftest(outdir):
     """Comprueba el paquete instalado: servidor, archivos web, saltos simulados y PDF con Edge."""
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         app, httpd = server.start_server(0, demo=True, db_path=str(Path(tmp) / "t.db"), with_mat=False)
         try:
             aid = app.db.create_athlete({"name": "Prueba Windows", "body_mass": 70})
@@ -79,6 +79,8 @@ def selftest(outdir):
             return 0 if n == 3 and size > 20000 else 1
         finally:
             httpd.shutdown()
+            httpd.server_close()
+            app.db.close()
 
 
 def main():

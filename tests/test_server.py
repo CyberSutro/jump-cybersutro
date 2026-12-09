@@ -26,6 +26,8 @@ class ServerTest(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.app.db.close()
         cls.tmp.cleanup()
 
     def call(self, method, path, body=None, raw=False):

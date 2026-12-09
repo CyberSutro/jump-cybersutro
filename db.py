@@ -54,6 +54,11 @@ class DB:
         with self.lock:
             self.conn.executescript(SCHEMA)
 
+    def close(self):
+        """Cierra la base (en Windows un archivo abierto no se puede borrar ni mover)."""
+        with self.lock:
+            self.conn.close()
+
     def _q(self, sql, args=()):
         with self.lock:
             return [dict(r) for r in self.conn.execute(sql, args).fetchall()]
