@@ -35,7 +35,8 @@ import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
 APP_NAME = "JUMP-CYBERSUTRO"
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.2.0"
+IS_WINDOWS = sys.platform == "win32"
 AUTHOR = {
     "name": "Luis Salinas",
     "titles": ["Tecnólogo en Deportes y Recreación", "Magíster en Ciencias de la Salud y el Deporte", "Ingeniero en Ciberseguridad"],
@@ -55,15 +56,25 @@ MIN_MAX_EFFORT_FLIGHT_MS = 255.0
 
 
 def data_dir():
-    """Carpeta de datos del usuario (XDG): ~/.local/share/jump-cybersutro."""
+    """Carpeta de datos del usuario: ~/.local/share/jump-cybersutro (Linux, XDG) o
+    %LOCALAPPDATA%\\JUMP-CYBERSUTRO (Windows)."""
     import os
-    base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    d = base / "jump-cybersutro"
+    if IS_WINDOWS:
+        import winplat
+        d = winplat.local_appdata() / APP_NAME
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+        d = base / "jump-cybersutro"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def output_dir():
+    if IS_WINDOWS:
+        import winplat
+        out = winplat.documents_dir() / APP_NAME
+        out.mkdir(parents=True, exist_ok=True)
+        return out
     try:
         d = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=3).stdout.strip()
     except Exception:
@@ -72,6 +83,15 @@ def output_dir():
     out = base / APP_NAME
     out.mkdir(parents=True, exist_ok=True)
     return out
+
+
+def open_file(path):
+    """Abre un archivo con la aplicación predeterminada del sistema."""
+    if IS_WINDOWS:
+        import winplat
+        winplat.open_file(path)
+    else:
+        subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def safe_name(s):
@@ -149,6 +169,9 @@ class JumpApp:
         import mat
         if self.demo:
             self.mat = mat.SimulatedMat(self.on_mat_event, emit_channels=True)
+        elif IS_WINDOWS:
+            import mat_win
+            self.mat = mat_win.WinMatReader(self.on_mat_event, emit_channels=True)
         else:
             self.mat = mat.MatReader(self.on_mat_event, emit_channels=True)
         self.mat.start()
@@ -434,12 +457,23 @@ class JumpApp:
     def make_report(self, query, name):
         out = output_dir() / name
         url = f"{self.base_url}/report.html?{query}&k={self.token}"
+        self.render_pdf(url, out)
+        open_file(out)
+        return {"path": str(out)}
+
+    @staticmethod
+    def render_pdf(url, out):
+        if IS_WINDOWS:
+            import winplat
+            try:
+                winplat.print_pdf(url, out)
+            except Exception as e:
+                raise ApiError(500, f"No se pudo generar el PDF: {e}")
+            return
         r = subprocess.run([sys.executable, str(ROOT / "report.py"), url, str(out)],
                            capture_output=True, text=True, timeout=120)
         if r.returncode != 0 or not out.exists():
             raise ApiError(500, "No se pudo generar el PDF: " + (r.stderr.strip().splitlines() or ["error"])[-1])
-        subprocess.Popen(["xdg-open", str(out)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return {"path": str(out)}
 
 
 def make_xlsx(rows):

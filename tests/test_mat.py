@@ -228,6 +228,7 @@ def wait_for(cond, timeout=3.0):
     return False
 
 
+@unittest.skipIf(sys.platform == "win32", "lector evdev de Linux (en Windows se prueba mat_win)")
 class TestReaderIO(unittest.TestCase):
     def test_disconnect_and_reconnect(self):
         ev = []

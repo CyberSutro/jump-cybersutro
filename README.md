@@ -7,7 +7,7 @@
 **Evaluación de saltos verticales con alfombra de contacto USB**
 SJ · CMJ · Abalakov · Drop Jump · Saltos reactivos · Test de Bosco 15 s
 
-Software libre (GPL-3.0) · Linux · 100 % local, sin internet ni cuentas
+Software libre (GPL-3.0) · Windows 10/11 y Linux · 100 % local, sin internet ni cuentas
 
 </div>
 
@@ -32,7 +32,22 @@ Software libre (GPL-3.0) · Linux · 100 % local, sin internet ni cuentas
 |---|
 | ![Grupos](docs/screenshots/grupos.png) |
 
-## Instalación
+## Instalación en Windows 10/11
+
+1. **Descarga el instalador:** [JUMP-CYBERSUTRO-Setup.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-Setup.exe)
+2. **Ábrelo con doble clic.** Como el programa es nuevo y no está firmado por una empresa, Windows puede mostrar *«Windows protegió su PC»*. Haz clic en **Más información** y luego en **Ejecutar de todas formas**.
+3. Sigue el asistente (Siguiente → Instalar). No pide contraseña de administrador ni instala nada más.
+4. Abre **JUMP-CYBERSUTRO** desde el menú Inicio (o desde el escritorio, si marcaste el acceso directo). Para probarla sin alfombra usa **JUMP-CYBERSUTRO (demostración)**.
+
+La app usa **Microsoft Edge**, que ya viene con Windows 11, como ventana: se abre sin barra de direcciones ni pestañas, y al cerrarla se cierra la app. Para actualizar, descarga e instala la versión nueva encima; tus datos se mantienen. Para desinstalar: *Configuración → Aplicaciones → JUMP-CYBERSUTRO → Desinstalar* (tus datos no se borran).
+
+- Datos (atletas, sesiones y saltos): `%LOCALAPPDATA%\JUMP-CYBERSUTRO\`
+- PDF: `Documentos\JUMP-CYBERSUTRO\` · Exportaciones Excel/CSV: carpeta *Descargas*
+- Si algo falla, el registro está en `%LOCALAPPDATA%\JUMP-CYBERSUTRO\registro.txt`
+
+Todas las versiones están en [Releases](https://github.com/CyberSutro/jump-cybersutro/releases).
+
+## Instalación en Linux
 
 En una terminal:
 
@@ -50,7 +65,7 @@ cd jump-cybersutro
 
 El instalador agrega lo que falte (Python 3, GTK 4 y WebKitGTK 6) en Fedora, Ubuntu/Debian, Arch y openSUSE. Además crea el comando y el acceso en el menú de aplicaciones. No instala nada fuera de tu usuario salvo esas dependencias.
 
-## Uso
+## Uso en Linux
 
 ```bash
 jump-cybersutro            # abre la app a pantalla completa
@@ -58,13 +73,13 @@ jump-cybersutro --demo     # pruébala sin alfombra (saltos simulados)
 jump-cybersutro --windowed # en ventana
 ```
 
-También aparece como **JUMP-CYBERSUTRO** en el menú de aplicaciones. Teclas: `F11` pantalla completa · `Ctrl+R` recargar · `Ctrl+Q` salir.
+También aparece como **JUMP-CYBERSUTRO** en el menú de aplicaciones. Teclas: `F11` pantalla completa · `Ctrl+R` recargar · `Ctrl+Q` salir (en Windows: `F11` y `Ctrl+R` igual; para salir, `Alt+F4` o cierra la ventana).
 
 Tus datos (atletas, sesiones y saltos) se guardan en `~/.local/share/jump-cybersutro/`. Los PDF y las exportaciones quedan en `~/Documentos/JUMP-CYBERSUTRO/`.
 
 ## Hardware compatible
 
-Cualquier alfombra de contacto que el computador reconozca como **control de juego USB** (HID/evdev). Se probó con una alfombra basada en el chip DragonRise `0079:0011` ("USB Gamepad"). La app lee todos los botones y ejes del dispositivo: hay contacto cuando cualquiera está activo.
+Cualquier alfombra de contacto que el computador reconozca como **control de juego USB** (HID: evdev en Linux, «Dispositivos de juego» en Windows). Se probó con una alfombra basada en el chip DragonRise `0079:0011` ("USB Gamepad"). La app lee todos los botones y ejes del dispositivo: hay contacto cuando cualquiera está activo.
 
 ### Antes de evaluar: mapea tu alfombra
 
@@ -76,7 +91,9 @@ Muchas alfombras baratas (incluidas las de baile) **no detectan en toda su super
 
 La app además protege los datos: descarta vuelos imposibles (más de 85 cm). En SJ, CMJ y Abalakov también excluye los saltos que no parten desde apoyo quieto; quedan marcados, y el evaluador puede incluirlos de nuevo.
 
-Si la alfombra no aparece, revisa que esté conectada (`ls /dev/input/by-id/`). En distribuciones sin systemd-logind puede faltar el permiso de lectura: agrega tu usuario al grupo `input`.
+Si la alfombra no aparece:
+- **Windows:** conéctala y espera unos segundos. Debe aparecer en *Panel de control → Dispositivos e impresoras* o al escribir `joy.cpl` en Inicio («Configurar dispositivos de juego USB»). Ahí mismo puedes ver qué botones se encienden al pisar.
+- **Linux:** revisa que esté conectada (`ls /dev/input/by-id/`). En distribuciones sin systemd-logind puede faltar el permiso de lectura: agrega tu usuario al grupo `input`.
 
 ## Limitaciones honestas
 
@@ -88,9 +105,10 @@ Una alfombra de contacto mide **tiempos**, no fuerzas. Altura, potencia, fuerza 
 python3 server.py --demo --port 8765     # servidor solo, abre http://127.0.0.1:8765
 python3 app.py --demo --windowed --dev   # ventana con inspector web
 python3 -m unittest discover tests       # pruebas
+python app_win.py --demo --windowed      # en Windows (con Python 3.13 instalado)
 ```
 
-Solo usa la biblioteca estándar de Python, PyGObject (GTK 4 + WebKit 6) y [Apache ECharts](https://echarts.apache.org) para los gráficos. La arquitectura está descrita en [docs/CONTRACT.md](docs/CONTRACT.md).
+Solo usa la biblioteca estándar de Python, PyGObject (GTK 4 + WebKit 6, solo en Linux) y [Apache ECharts](https://echarts.apache.org) para los gráficos. En Windows la ventana y los PDF los pone Microsoft Edge (`app_win.py`, `winplat.py`) y la alfombra se lee con la API de joystick de Windows (`mat_win.py`). El instalador de Windows lo arma y lo prueba GitHub Actions en un Windows real ([.github/workflows/build.yml](.github/workflows/build.yml)); para publicar una versión basta con subir la etiqueta `vX.Y.Z` que coincida con `APP_VERSION`. La arquitectura está descrita en [docs/CONTRACT.md](docs/CONTRACT.md).
 
 ## Dedicatoria
 

@@ -23,7 +23,6 @@ Ver docs/electrónica.md para la justificación de cada parámetro.
 """
 
 import errno
-import fcntl
 import glob
 import heapq
 import itertools
@@ -33,6 +32,11 @@ import select
 import struct
 import threading
 import time
+
+try:
+    import fcntl          # solo Linux; en Windows la alfombra se lee con mat_win.py
+except ImportError:
+    fcntl = None
 
 __all__ = [
     "DEFAULT_TUNING", "make_tuning", "event_to_sample", "read_log",

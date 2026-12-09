@@ -5,3 +5,7 @@ __pycache__/
 data/
 *.pdf
 !docs/**/*.pdf
+build/
+dist/
+*.spec
+selftest/

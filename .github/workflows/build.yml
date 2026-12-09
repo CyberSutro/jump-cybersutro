@@ -1,0 +1,108 @@
+# Pruebas en Linux y Windows; en Windows además arma JUMP-CYBERSUTRO-Setup.exe.
+# Al subir una etiqueta vX.Y.Z publica el instalador en GitHub Releases.
+name: Pruebas e instalador de Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Pruebas
+        run: python -m unittest discover -s tests -v
+
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Pruebas
+        run: python -m unittest discover -s tests -v
+
+      - name: Versión
+        id: ver
+        shell: pwsh
+        run: |
+          $v = python -c "import server; print(server.APP_VERSION)"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "La etiqueta $env:GITHUB_REF_NAME no coincide con APP_VERSION $v"
+          }
+
+      - name: Prueba desde el código (servidor + saltos + PDF con Edge)
+        shell: pwsh
+        run: |
+          python app_win.py --selftest selftest\src
+          $code = $LASTEXITCODE
+          Get-Content selftest\src\selftest.txt
+          if ($code -ne 0) { throw "selftest falló ($code)" }
+
+      - name: Armar el programa (PyInstaller)
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m PyInstaller --noconfirm --clean --windowed --name JUMP-CYBERSUTRO `
+            --icon packaging\windows\jump-cybersutro.ico `
+            --add-data "web;web" `
+            --hidden-import mat_win --hidden-import winplat --hidden-import demo_seed `
+            --exclude-module gi --exclude-module tkinter `
+            app_win.py
+
+      - name: Prueba del programa armado
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\JUMP-CYBERSUTRO\JUMP-CYBERSUTRO.exe `
+                 -ArgumentList "--selftest", "$PWD\selftest\exe" -Wait -PassThru
+          Get-Content selftest\exe\selftest.txt
+          if ($p.ExitCode -ne 0) { throw "selftest del .exe falló ($($p.ExitCode))" }
+
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falló" }
+
+      - name: Prueba del instalador (instalación silenciosa + selftest)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\JUMP-CYBERSUTRO-Setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "la instalación falló ($($p.ExitCode))" }
+          $exe = "$env:LOCALAPPDATA\Programs\JUMP-CYBERSUTRO\JUMP-CYBERSUTRO.exe"
+          $p = Start-Process $exe -ArgumentList "--selftest", "$PWD\selftest\inst" -Wait -PassThru
+          Get-Content selftest\inst\selftest.txt
+          if ($p.ExitCode -ne 0) { throw "selftest del programa instalado falló" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JUMP-CYBERSUTRO-Setup-${{ steps.ver.outputs.version }}
+          path: |
+            dist/JUMP-CYBERSUTRO-Setup.exe
+            selftest/exe/selftest.pdf
+
+      - name: Publicar en Releases
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist\JUMP-CYBERSUTRO-Setup.exe `
+            --title "JUMP-CYBERSUTRO $env:GITHUB_REF_NAME" --notes-file .github\release-notes.md

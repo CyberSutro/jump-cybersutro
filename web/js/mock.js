@@ -236,7 +236,7 @@ const lite = (s) => { const { jumps, ...rest } = s; return { ...rest, n_jumps: j
 
 async function route(method, path, query, body) {
   let m;
-  if (path === '/api/meta') return json({ tests: TESTS, metrics: METRICS, app: { name: 'JUMP-CYBERSUTRO', version: '1.1.1-maqueta', author: { name: 'Luis Salinas', titles: ['Tecnólogo en Deportes y Recreación', 'Magíster en Ciencias de la Salud y el Deporte', 'Ingeniero en Ciberseguridad'], credit: 'Luis Salinas · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad', license: 'GPL-3.0-or-later' } } });
+  if (path === '/api/meta') return json({ tests: TESTS, metrics: METRICS, app: { name: 'JUMP-CYBERSUTRO', version: '1.2.0-maqueta', author: { name: 'Luis Salinas', titles: ['Tecnólogo en Deportes y Recreación', 'Magíster en Ciencias de la Salud y el Deporte', 'Ingeniero en Ciberseguridad'], credit: 'Luis Salinas · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad', license: 'GPL-3.0-or-later' } } });
   if (path === '/api/state') return json({ mat: { connected: live.connected, device: 'usb-0079_USB_Gamepad-event-joystick', simulated: true },
     live: { contact: live.contact }, session: live.session ? clone(live.session) : null, capturing: live.capturing });
   if (path === '/api/athletes' && method === 'GET') return json(athletes.map(a => {

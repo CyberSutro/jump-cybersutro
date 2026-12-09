@@ -13,6 +13,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+if sys.platform == "win32":          # Windows 10/11: ventana de Microsoft Edge (ver app_win.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import app_win
+    sys.exit(app_win.main())
+
 import gi
 
 gi.require_version("Gtk", "4.0")
