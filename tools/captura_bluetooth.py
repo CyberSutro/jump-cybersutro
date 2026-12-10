@@ -719,18 +719,20 @@ class SimMat:
     async def _run(self):
         beat = 0
         t_jump = None
-        step = 0.02 * self.speed / 0.05 if self.speed < 1 else 0.02
+        step = 0.01
         while self.is_connected:
             ph = self.rec.phase
             if ph == "encima":
                 self._set(True)
             elif ph == "saltos":
-                # 5 saltos: 0,40 de contacto y 0,45 de vuelo (escalado), luego quieto encima
+                # 5 saltos: contacto y vuelo de duración fija (sin escalar, para que se vean aun
+                # en equipos lentos o con reloj de 15 ms como Windows), luego quieto encima
                 t_jump = t_jump if t_jump is not None else time.monotonic()
-                el = (time.monotonic() - t_jump) / self.speed
-                cycle = 0.85
+                el = time.monotonic() - t_jump
+                contact, flight = (0.40, 0.45) if self.speed >= 1 else (0.12, 0.12)
+                cycle = contact + flight
                 n = int(el // cycle)
-                self._set(True if n >= 5 else (el % cycle) < 0.40)
+                self._set(True if n >= 5 else (el % cycle) < contact)
             else:
                 self._set(False)
             beat += 1
@@ -750,7 +752,7 @@ async def selftest(args):
     importlib.import_module(backend)
     ok(f"bleak {bleak_version()} con el backend {backend}")
 
-    speed = 0.05
+    speed = 0.15  # fase de saltos de 3 s: alcanza para los 5 saltos simulados (1,2 s)
     rec = Recorder()
     rec.echo = echo_event if args.verboso else None
     sim = SimMat(rec, speed)

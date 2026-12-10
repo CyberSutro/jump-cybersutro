@@ -10,6 +10,8 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import captura_bluetooth as cb  # noqa: E402
 
+cb._setup_console()  # en Windows la consola de CI es cp1252: sin esto ▶ y ✓ fallan al imprimirse
+
 
 def phases(**over):
     base = [("fuera", 0, 8), ("encima", 8, 16), ("saltos", 16, 36), ("fuera2", 36, 42)]
@@ -113,12 +115,12 @@ class SimulatedCaptureTest(unittest.TestCase):
     def test_full_capture_with_sim_mat(self):
         async def run():
             rec = cb.Recorder()
-            sim = cb.SimMat(rec, 0.05)
+            sim = cb.SimMat(rec, 0.15)
             await sim.connect()
             services, notif = await cb.describe_gatt(sim, rec)
             active = await cb.subscribe(sim, rec, notif)
             self.assertEqual(len(active), 2)
-            await cb.run_phases(rec, speed=0.05)
+            await cb.run_phases(rec, speed=0.15)
             await cb.reread(sim, rec, services)
             await sim.disconnect()
             return rec, services
