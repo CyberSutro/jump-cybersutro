@@ -35,7 +35,7 @@ import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
 APP_NAME = "JUMP-CYBERSUTRO"
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.3.1"
 IS_WINDOWS = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
 AUTHOR = {

@@ -16,6 +16,7 @@ Linux Fedora (Wayland, 1920×1080). Idioma de la interfaz: **español (Chile)**.
 - Ventana: GTK4 + WebKit 6 a pantalla completa (`app.py`).
 - Windows 10/11: `app.py` delega en `app_win.py` (ventana de Microsoft Edge en modo `--app`); PDF con Edge headless (`winplat.py`); alfombra por la API de joystick winmm (`mat_win.py`, mismos canales `K<n>`/`A<n>`). Instalador: PyInstaller + Inno Setup en GitHub Actions.
 - macOS 11+: `app.py` delega en `app_mac.py` (ventana Cocoa + WKWebView por PyObjC); PDF con WKWebView/NSPrintOperation, lanzando el mismo programa con `--print-pdf` (`macplat.py`; Chrome/Edge headless como respaldo); alfombra por IOKit HID Manager (`mat_mac.py`, mismos canales `K<n>`/`A<n>`). Exportaciones a Descargas. Paquete: PyInstaller universal2 → `.dmg`, e `install-mac.sh` en GitHub Actions.
+- Captura Bluetooth (`tools/captura_bluetooth.py`, aparte de la app): con bleak graba servicios, lecturas, notificaciones y anuncios BLE de una alfombra durante 4 fases guiadas, y analiza qué byte cambia con el contacto. Se arma con PyInstaller para Windows (.exe), Mac (universal2) y Linux (x86_64); `captura-bluetooth.sh` la descarga y la abre en Mac y Linux. Ver [BLUETOOTH.md](BLUETOOTH.md).
 - PDF: WebKit imprime `web/report.html` a PDF.
 
 ## Estructura y dueños

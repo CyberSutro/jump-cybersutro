@@ -130,6 +130,17 @@ Si la alfombra no aparece:
 - **Mac:** conéctala directo o con un adaptador USB-C. Debe aparecer en *menú Apple → Acerca de este Mac → Más información → Informe del sistema → USB* (por ejemplo «USB Gamepad»). Los controles de juego no necesitan permisos especiales.
 - **Linux:** revisa que esté conectada (`ls /dev/input/by-id/`). En distribuciones sin systemd-logind puede faltar el permiso de lectura: agrega tu usuario al grupo `input`.
 
+### Alfombras Bluetooth (en preparación)
+
+Las alfombras **Bluetooth** (por ejemplo, la versión inalámbrica de DM Jump) todavía no se pueden usar: cada marca envía los datos a su manera y no lo publica. Si tienes una, puedes ayudar a agregarla con la **Captura Bluetooth**. Es una herramienta aparte que graba en un minuto lo que envía la alfombra mientras el atleta se sube y salta. Con ese archivo se escribe el lector.
+
+| Sistema | Captura Bluetooth |
+|---|---|
+| Windows | Descarga [JUMP-CYBERSUTRO-CapturaBluetooth.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-CapturaBluetooth.exe) y ábrelo |
+| Mac y Linux | `curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/captura-bluetooth.sh \| bash` |
+
+La herramienta solo escucha: no cambia nada en la alfombra. Los pasos, qué contiene el archivo y cómo enviarlo están en [docs/BLUETOOTH.md](docs/BLUETOOTH.md).
+
 ## Limitaciones honestas
 
 Una alfombra de contacto mide **tiempos**, no fuerzas. Altura, potencia, fuerza y rigidez son **estimaciones** a partir del tiempo de vuelo y de contacto, y la app las marca así. Aterrizar con las rodillas flexionadas alarga el vuelo y sobrestima la altura. Distintas alfombras dan valores absolutos distintos (Whitmer et al. 2015), así que compara a cada atleta consigo mismo y con el mismo equipo.

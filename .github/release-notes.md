@@ -1,4 +1,17 @@
-## JUMP-CYBERSUTRO ahora también funciona en Mac
+## Novedades de la 1.3.1
+
+### Captura Bluetooth: para agregar alfombras inalámbricas
+
+Las alfombras **Bluetooth** (por ejemplo, la versión inalámbrica de DM Jump) todavía no se pueden usar en JUMP-CYBERSUTRO, porque cada marca envía los datos a su manera. Esta versión trae una herramienta aparte para que quien tenga una ayude a agregarla. En un minuto graba lo que envía la alfombra mientras el atleta se baja, se sube y hace 5 saltos. Al final dice si encontró la señal de contacto y deja un archivo en el Escritorio para enviar. Solo escucha: no cambia nada en la alfombra.
+
+- **Windows:** descarga **JUMP-CYBERSUTRO-CapturaBluetooth.exe** (en *Assets*) y ábrelo.
+- **Mac y Linux:** en Terminal, `curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/captura-bluetooth.sh | bash`
+
+Instrucciones completas: [docs/BLUETOOTH.md](https://github.com/CyberSutro/jump-cybersutro/blob/main/docs/BLUETOOTH.md).
+
+La app no cambia respecto de la 1.3.0.
+
+## Instalar JUMP-CYBERSUTRO
 
 ### Mac (macOS 11 o posterior · Apple Silicon e Intel)
 
@@ -23,9 +36,3 @@ curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/ins
 ```
 
 En los tres sistemas, instalar encima de una versión anterior **mantiene tus atletas y sesiones**.
-
-### Novedades
-
-- **macOS:** app nativa (ventana con WebKit, reportes PDF, lectura de la alfombra USB por IOKit), universal para Apple Silicon e Intel. Atajos ⌘1–⌘5 y menú para abrir en modo demostración.
-- **Pantallas de notebook:** la pantalla en vivo, los indicadores y el menú lateral se adaptan a 1280–1600 px de ancho (MacBook y notebooks de 13–15"), sin textos montados ni cifras cortadas.
-- **Linux:** el instalador ahora deja `uninstall.sh` junto a la app.

@@ -1,6 +1,8 @@
 # Pruebas en Linux, Windows y macOS. Arma JUMP-CYBERSUTRO-Setup.exe (Windows) y
 # JUMP-CYBERSUTRO-macOS.dmg (Mac universal: Apple Silicon e Intel) y los prueba instalados.
-# Al subir una etiqueta vX.Y.Z publica ambos en GitHub Releases.
+# Arma también la herramienta de captura Bluetooth (tools/captura_bluetooth.py) para los tres
+# sistemas y la prueba con una alfombra simulada. Al subir una etiqueta vX.Y.Z publica todo
+# en GitHub Releases.
 name: Pruebas e instaladores
 
 on:
@@ -15,7 +17,7 @@ permissions:
 
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04          # glibc 2.35: la captura Bluetooth armada corre en distribuciones de 2022 en adelante
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +25,25 @@ jobs:
           python-version: "3.13"
       - name: Pruebas
         run: python -m unittest discover -s tests -v
+
+      - name: Captura Bluetooth (autoprueba desde el código, armado y autoprueba del programa)
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip bleak pyinstaller
+          python tools/captura_bluetooth.py --autoprueba --salida "$PWD/captura/src.json"
+          python -m PyInstaller --noconfirm --clean --onefile --console \
+            --name JUMP-CYBERSUTRO-CapturaBluetooth-Linux \
+            --collect-submodules bleak --exclude-module tkinter \
+            --distpath dist-tool --workpath build-tool tools/captura_bluetooth.py
+          dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux --version
+          dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux --autoprueba --salida "$PWD/captura/bin.json"
+          JUMP_CYBERSUTRO_CAPTURA="$PWD/dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux" \
+            bash captura-bluetooth.sh --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JUMP-CYBERSUTRO-CapturaBluetooth-Linux
+          path: dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux
 
   windows:
     runs-on: windows-latest
@@ -90,11 +111,27 @@ jobs:
           Get-Content selftest\inst\selftest.txt
           if ($p.ExitCode -ne 0) { throw "selftest del programa instalado falló" }
 
+      - name: Captura Bluetooth (armado y autoprueba del .exe)
+        shell: pwsh
+        run: |
+          python -m pip install bleak
+          python tools\captura_bluetooth.py --autoprueba --salida "$PWD\captura\src.json"
+          if ($LASTEXITCODE -ne 0) { throw "autoprueba desde el código falló" }
+          python -m PyInstaller --noconfirm --clean --onefile --console `
+            --name JUMP-CYBERSUTRO-CapturaBluetooth `
+            --icon packaging\windows\jump-cybersutro.ico `
+            --collect-submodules bleak --collect-submodules winrt --exclude-module tkinter `
+            --distpath dist-tool --workpath build-tool tools\captura_bluetooth.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller falló" }
+          dist-tool\JUMP-CYBERSUTRO-CapturaBluetooth.exe --autoprueba --salida "$PWD\captura\exe.json"
+          if ($LASTEXITCODE -ne 0) { throw "autoprueba del .exe falló" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: JUMP-CYBERSUTRO-Setup-${{ steps.ver.outputs.version }}
           path: |
             dist/JUMP-CYBERSUTRO-Setup.exe
+            dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth.exe
             selftest/exe/selftest.pdf
 
   macos:
@@ -224,12 +261,33 @@ jobs:
           EOF
           done
 
+      - name: Captura Bluetooth (armado universal2 y autoprueba en Apple Silicon e Intel)
+        run: |
+          set -euo pipefail
+          "$PY" -m pip install --only-binary=:all: bleak pyobjc-framework-CoreBluetooth pyobjc-framework-libdispatch
+          "$PY" tools/captura_bluetooth.py --autoprueba --salida "$PWD/captura/src.json"
+          "$PY" -m PyInstaller --noconfirm --clean --onefile --console \
+            --name JUMP-CYBERSUTRO-CapturaBluetooth-macOS --target-arch universal2 \
+            --collect-submodules bleak --exclude-module tkinter \
+            --distpath dist-tool --workpath build-tool tools/captura_bluetooth.py
+          B=dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-macOS
+          lipo -archs "$B"; lipo -archs "$B" | grep -q x86_64; lipo -archs "$B" | grep -q arm64
+          codesign --verify --verbose=2 "$B"
+          "$B" --autoprueba --salida "$PWD/captura/arm64.json"
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            arch -x86_64 "$B" --autoprueba --salida "$PWD/captura/intel.json"
+          else
+            echo "::warning::Rosetta no disponible: no se probó la captura Bluetooth en Intel"
+          fi
+          JUMP_CYBERSUTRO_CAPTURA="$PWD/$B" bash captura-bluetooth.sh --version
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: JUMP-CYBERSUTRO-macOS-${{ steps.ver.outputs.version }}
           path: |
             dist/JUMP-CYBERSUTRO-macOS.dmg
+            dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-macOS
             selftest/**/*.pdf
             selftest/**/*.png
             selftest/**/*.txt
@@ -249,8 +307,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          exe=$(find artefactos -name JUMP-CYBERSUTRO-Setup.exe | head -1)
-          dmg=$(find artefactos -name JUMP-CYBERSUTRO-macOS.dmg | head -1)
-          test -n "$exe" && test -n "$dmg"
-          gh release create "$GITHUB_REF_NAME" "$exe" "$dmg" \
+          files=()
+          for n in JUMP-CYBERSUTRO-Setup.exe JUMP-CYBERSUTRO-macOS.dmg \
+                   JUMP-CYBERSUTRO-CapturaBluetooth.exe JUMP-CYBERSUTRO-CapturaBluetooth-macOS \
+                   JUMP-CYBERSUTRO-CapturaBluetooth-Linux; do
+            f=$(find artefactos -name "$n" -type f | head -1)
+            test -n "$f" || { echo "Falta $n"; exit 1; }
+            files+=("$f")
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --title "JUMP-CYBERSUTRO $GITHUB_REF_NAME" --notes-file .github/release-notes.md
