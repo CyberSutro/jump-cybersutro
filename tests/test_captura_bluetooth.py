@@ -61,6 +61,12 @@ class AnalysisTest(unittest.TestCase):
         best = cb.analyze(evs, phases())["candidatos"][0]
         self.assertEqual((best["fuente"], best["despegues_en_saltos"]), (src, 1))
 
+    def test_step_off_at_phase_boundary_is_not_a_jump(self):
+        # bajarse con la misma marca de tiempo del fin de «saltos» (reloj de 15 ms en Windows)
+        evs = [ev(1, "c", [0]), ev(9, "c", [1]), ev(20, "c", [0]), ev(20.3, "c", [1]), ev(36, "c", [0])]
+        best = cb.analyze(evs, phases())["candidatos"][0]
+        self.assertEqual(best["despegues_en_saltos"], 1)
+
     def test_no_data(self):
         an = cb.analyze([], phases())
         self.assertEqual(an["candidatos"], [])

@@ -175,7 +175,7 @@ def _takeoffs(series, a, b, key, on, off):
     for ts, data in series:
         if ts <= a:
             continue
-        if ts > b:
+        if ts >= b:  # lo que llega justo al cambiar de fase ya es de la fase siguiente
             break
         k = key(data)
         new = "on" if k == on else "off" if k == off else None
