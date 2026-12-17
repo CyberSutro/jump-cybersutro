@@ -1,4 +1,4 @@
-// Íconos propios dibujados para JUMP-CYBERSUTRO (SVG inline, trazo 1.8, 24×24). Mismo licenciamiento que el proyecto.
+// Íconos propios dibujados para CYBER-JUMP (SVG inline, trazo 1.8, 24×24). Mismo licenciamiento que el proyecto.
 const P = {
   live: '<path d="M3 12h3.5l2.2-6 4.6 12 2.4-6H21"/>',
   athletes: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.3c2.4.1 4 1.6 4.5 4.2"/>',

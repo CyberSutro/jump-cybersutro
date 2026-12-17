@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """mat.py - lectura de la alfombra de contacto, filtrado y detección de saltos.
 
-JUMP-CYBERSUTRO. Solo librería estándar. Implementación propia, basada en la
+CYBER-JUMP. Solo librería estándar. Implementación propia, basada en la
 documentación pública del kernel de Linux (struct input_event, EV_KEY, EV_ABS,
 ioctl EVIOCGKEY / EVIOCGABS).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Pruebas de science.py. Valores esperados calculados a mano (g = 9.81)."""
 
 import math

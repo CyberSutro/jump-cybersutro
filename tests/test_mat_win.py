@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Pruebas del lector de Windows (mat_win) con un control de juego simulado: corren en cualquier SO."""
 import sys
 import threading

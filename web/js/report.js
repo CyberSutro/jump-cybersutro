@@ -65,14 +65,14 @@ function paginate() {
 function header(title, sub) {
   const a = author();
   return `<div class="hdr"><header class="rhead">
-      <div class="brand">${logoSVG(30, true)}<span class="wordmark"><b>JUMP</b><i>-</i><span>CYBERSUTRO</span></span></div>
+      <div class="brand">${logoSVG(30, true)}<span class="wordmark"><b>CYBER</b><i>-</i><span>JUMP</span></span></div>
       <div class="ttl"><h1>${esc(title)}</h1><small>${esc(sub)}</small><br><small>Emitido ${fDateTime(new Date().toISOString())}${META.app?.version ? ' · v' + esc(META.app.version) : ''}</small></div>
     </header>
     <div class="accentbar"></div>
     <div class="evaluator">Evaluador: <b>${esc(a.name)}</b>, ${a.titles.map(esc).join(', ')}${siteHTML() ? ' · ' + siteHTML() : ''}</div></div>`;
 }
 function footerHTML(i, n) {
-  return `<div class="in">${creditHTML()}<span class="app">${siteHTML()}${siteHTML() ? ' · ' : ''}${esc(META.app?.name || 'JUMP-CYBERSUTRO')} · ${esc(licenseShort(author().license))} · Pág. ${i}/${n}</span></div>`;
+  return `<div class="in">${creditHTML()}<span class="app">${siteHTML()}${siteHTML() ? ' · ' : ''}${esc(META.app?.name || 'CYBER-JUMP')} · ${esc(licenseShort(author().license))} · Pág. ${i}/${n}</span></div>`;
 }
 function athleteBox(a) {
   const ag = age(a.birth_date);
@@ -110,7 +110,7 @@ async function sessionReport(id) {
   const kpiKeys = [...new Set(['height_cm', pm, ...ms.filter((k) => k !== 'flight_ms' && k !== 'contact_ms')])].filter((k) => ms.includes(k)).slice(0, 3);
   const sum = summaryItems(s.summary);
   document.title = `Reporte ${t.short} · ${s.athlete_name} · ${fDate(s.created_at)}`;
-  RUN = `<span><b>JUMP-CYBERSUTRO</b> · Informe de evaluación de salto</span><span><b>${esc(s.athlete_name)}</b> · ${esc(t.short)} · ${fDate(s.created_at)}</span>`;
+  RUN = `<span><b>CYBER-JUMP</b> · Informe de evaluación de salto</span><span><b>${esc(s.athlete_name)}</b> · ${esc(t.short)} · ${fDate(s.created_at)}</span>`;
 
   doc.innerHTML = `${header('Informe de evaluación de salto', `${t.name} · ${fLong(s.created_at)}`)}
     <section class="info">
@@ -151,7 +151,7 @@ async function athleteReport(id) {
   const tests = Object.keys(META.tests).filter((t) => sessions.some((s) => s.test_id === t));
   const hists = await Promise.all(tests.map((t) => api.history(id, t, primaryOf(t)).catch(() => [])));
   document.title = `Reporte histórico · ${a.name}`;
-  RUN = `<span><b>JUMP-CYBERSUTRO</b> · Informe histórico del atleta</span><span><b>${esc(a.name)}</b></span>`;
+  RUN = `<span><b>CYBER-JUMP</b> · Informe histórico del atleta</span><span><b>${esc(a.name)}</b></span>`;
   const first = sessions[sessions.length - 1], last = sessions[0];
   doc.innerHTML = `${header('Informe histórico del atleta', first ? `${fDate(first.created_at)} — ${fDate(last.created_at)} · ${sessions.length} sesiones` : 'Sin sesiones')}
     <section class="info">${athleteBox(a)}
@@ -184,7 +184,7 @@ async function groupReport(ids, test, metric, days) {
   const ixIds = [...new Set(ranked.flatMap((r) => Object.keys(r.indices || {})))];
   const ixName = (id) => ranked.map((r) => r.indices?.[id]).find(Boolean);
   document.title = `Reporte grupal · ${t.short} · ${fDate(new Date().toISOString())}`;
-  RUN = `<span><b>JUMP-CYBERSUTRO</b> · Informe grupal</span><span><b>${esc(t.short)}</b> · ${esc(mLabel(k))} · ${rows.length} atletas</span>`;
+  RUN = `<span><b>CYBER-JUMP</b> · Informe grupal</span><span><b>${esc(t.short)}</b> · ${esc(mLabel(k))} · ${rows.length} atletas</span>`;
   doc.innerHTML = `${header('Informe grupal de salto', `${t.name} · ${mLabel(k)}${uu} · ${per}`)}
     <section class="info" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
       <div class="box"><h3>Grupo</h3><div class="big">${rows.length} atletas · ${ranked.length} con datos</div>
@@ -231,7 +231,7 @@ async function groupAllReport(ids, days) {
   const sh = (c) => testInfo(c.test_id).short;
   const sg = U.signed;
   document.title = `Reporte grupal multitest · ${fDate(new Date().toISOString())}`;
-  RUN = `<span><b>JUMP-CYBERSUTRO</b> · Informe grupal multitest</span><span>${cols.map(sh).join(' · ')} · ${rows.length} atletas</span>`;
+  RUN = `<span><b>CYBER-JUMP</b> · Informe grupal multitest</span><span>${cols.map(sh).join(' · ')} · ${rows.length} atletas</span>`;
   const verdict = (r) => {
     const ps = cols.map((c) => ({ c, x: r.cells[c.test_id] })).filter((o) => o.x?.z != null).sort((a, b) => b.x.z - a.x.z);
     if (ps.length < 2) return ps.length ? `Solo ${sh(ps[0].c)} evaluado.` : 'Sin datos.';
@@ -279,7 +279,7 @@ const METHOD_NOTE = `<section class="method-note"><h2>Nota metodológica</h2>
   rodillas o tobillos flexionados alarga el vuelo y sobrestima la altura. Distintos sistemas de medición entregan
   valores absolutos distintos (Whitmer et al., 2015, doi:10.1519/JSC.0000000000000542): compare a cada atleta
   consigo mismo y con el mismo equipo. Los rangos de interpretación marcados como «definición propia» son
-  orientativos. Fórmulas y referencias verificadas: docs/sport_science.md del proyecto JUMP-CYBERSUTRO.</p></section>`;
+  orientativos. Fórmulas y referencias verificadas: docs/sport_science.md del proyecto CYBER-JUMP.</p></section>`;
 
 async function main() {
   try { setMeta(await api.meta()); } catch { /* respaldo: autor por defecto */ }

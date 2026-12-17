@@ -5,8 +5,8 @@ export const IS_MAC = /Mac/.test(navigator.platform || navigator.userAgent);
 export const keyLabel = (fkey) => (IS_MAC && /^F\d$/.test(fkey) ? '⌘' + fkey.slice(1) : fkey);
 export const DEFAULT_AUTHOR = { name: 'Luis Salinas', titles: ['Tecnólogo en Deportes y Recreación', 'Magíster en Ciencias de la Salud y el Deporte', 'Ingeniero en Ciberseguridad'],
   credit: 'Luis Salinas · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad', license: 'GPL-3.0-or-later', website: 'https://adansalinas.cl' };
-export const META = { tests: {}, metrics: {}, app: { name: 'JUMP-CYBERSUTRO', version: '', author: DEFAULT_AUTHOR } };
-export function setMeta(m) { Object.assign(META, m || {}); META.app = { name: 'JUMP-CYBERSUTRO', ...(META.app || {}) }; }
+export const META = { tests: {}, metrics: {}, app: { name: 'CYBER-JUMP', version: '', author: DEFAULT_AUTHOR } };
+export function setMeta(m) { Object.assign(META, m || {}); META.app = { name: 'CYBER-JUMP', ...(META.app || {}) }; }
 export function author() {
   const a = META.app?.author;
   if (!a || !a.name) return DEFAULT_AUTHOR;
@@ -124,5 +124,5 @@ export function logoSVG(size = 36, light = false) {
   </svg>`;
 }
 export function wordmark(light = false) {
-  return `<span class="wordmark${light ? ' light' : ''}"><b>JUMP</b><i>-</i><span>CYBERSUTRO</span></span>`;
+  return `<span class="wordmark${light ? ' light' : ''}"><b>CYBER</b><i>-</i><span>JUMP</span></span>`;
 }

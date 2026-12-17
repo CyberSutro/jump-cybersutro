@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
-"""JUMP-CYBERSUTRO - science.py
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
+"""CYBER-JUMP - science.py
 
 Tests, ecuaciones, métricas e índices para saltos medidos con alfombra de
 contacto (solo tiempo de vuelo TV y tiempo de contacto TC).
@@ -556,7 +556,7 @@ def consistency_index(values, detrend: bool = False) -> dict | None:
 
     CV = DE muestral / media * 100. Con detrend=True (series continuas) se usa la DE de
     los residuos de una recta (n-2 g.l.), para no castigar la caída por fatiga.
-    Definición propia de JUMP-CYBERSUTRO (transformación lineal del CV; no es un índice
+    Definición propia de CYBER-JUMP (transformación lineal del CV; no es un índice
     publicado). Requiere n >= 4. Bandas (propias; CV de 2-5 % es el rango de fiabilidad
     intra-sesión típico del CMJ, Markovic et al. 2004): >= 90 excelente (CV <= 2 %), 75-90 bueno (CV 2-5 %),
     50-75 normal (CV 5-10 %), < 50 bajo (CV > 10 %).
@@ -717,7 +717,7 @@ def comparative_indices(best_by_test: dict) -> list[dict]:
             txt += " Valores > 15 % pueden reflejar un CMJ relativamente bajo (técnica o fatiga)."
         add("iub", "Índice de utilización de brazos (IUB)", "(ABK - CMJ) / CMJ × 100", v, "%", r, txt,
             "Mejora media con brazos del orden de 10 % (Harman et al. 1990; Lees et al. 2004). "
-            "Bandas (< 5 / 5-10 / >= 10 %): definición propia de JUMP-CYBERSUTRO, orientativas.")
+            "Bandas (< 5 / 5-10 / >= 10 %): definición propia de CYBER-JUMP, orientativas.")
 
     if sj and cmj:
         v = (cmj - sj) / sj * 100
@@ -738,7 +738,7 @@ def comparative_indices(best_by_test: dict) -> list[dict]:
         add("ie", "Índice de elasticidad (IE)", "(CMJ - SJ) / SJ × 100", v, "%", r, txt,
             "Índice: Bosco & Komi 1979; EUR: McGuigan et al. 2006. Van Hooren & Zolotarjova 2017: la "
             "diferencia no se debe solo a energía elástica (mayor tiempo y nivel de activación). "
-            "Bandas (< 5 / 5-10 / > 10 %): definición propia de JUMP-CYBERSUTRO, orientativas.")
+            "Bandas (< 5 / 5-10 / > 10 %): definición propia de CYBER-JUMP, orientativas.")
 
     if cmj and dj:
         v = (dj - cmj) / cmj * 100
@@ -751,7 +751,7 @@ def comparative_indices(best_by_test: dict) -> list[dict]:
             "excelente": "El DJ supera claramente al CMJ (> 10 %): perfil reactivo marcado.",
         }[r]
         add("dj_cmj", "Índice de reactividad DJ/CMJ", "(DJ - CMJ) / CMJ × 100", v, "%", r, txt,
-            "Índice y bandas: definición propia de JUMP-CYBERSUTRO (la comparación DJ vs CMJ como "
+            "Índice y bandas: definición propia de CYBER-JUMP (la comparación DJ vs CMJ como "
             "medida de fuerza reactiva se discute en Young 1995). Depende de la altura de caída; "
             "sin normas publicadas.")
 
@@ -767,7 +767,7 @@ def comparative_indices(best_by_test: dict) -> list[dict]:
             "excelente": "Los rebotes superan al CMJ: capacidad reactiva muy alta.",
         }[r]
         add("rj_cmj", "Índice de rebote RJ/CMJ", "Altura mejor rebote / CMJ × 100", v, "%", r, txt,
-            "Índice y bandas: definición propia de JUMP-CYBERSUTRO (sin normas publicadas).")
+            "Índice y bandas: definición propia de CYBER-JUMP (sin normas publicadas).")
     return out
 
 

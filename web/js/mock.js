@@ -1,4 +1,4 @@
-// JUMP-CYBERSUTRO — modo maqueta (?mock=1)
+// CYBER-JUMP — modo maqueta (?mock=1)
 // Intercepta fetch('/api/...') y EventSource('/api/events') con datos falsos realistas.
 // Solo se carga dinámicamente cuando la URL trae ?mock=1 (ver app.js y report.js).
 
@@ -236,7 +236,7 @@ const lite = (s) => { const { jumps, ...rest } = s; return { ...rest, n_jumps: j
 
 async function route(method, path, query, body) {
   let m;
-  if (path === '/api/meta') return json({ tests: TESTS, metrics: METRICS, app: { name: 'JUMP-CYBERSUTRO', version: '1.3.1-maqueta', author: { name: 'Luis Salinas', titles: ['Tecnólogo en Deportes y Recreación', 'Magíster en Ciencias de la Salud y el Deporte', 'Ingeniero en Ciberseguridad'], credit: 'Luis Salinas · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad', license: 'GPL-3.0-or-later' } } });
+  if (path === '/api/meta') return json({ tests: TESTS, metrics: METRICS, app: { name: 'CYBER-JUMP', version: '1.4.0-maqueta', author: { name: 'Luis Salinas', titles: ['Tecnólogo en Deportes y Recreación', 'Magíster en Ciencias de la Salud y el Deporte', 'Ingeniero en Ciberseguridad'], credit: 'Luis Salinas · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad', license: 'GPL-3.0-or-later' } } });
   if (path === '/api/state') return json({ mat: { connected: live.connected, device: 'usb-0079_USB_Gamepad-event-joystick', simulated: true },
     live: { contact: live.contact }, session: live.session ? clone(live.session) : null, capturing: live.capturing });
   if (path === '/api/athletes' && method === 'GET') return json(athletes.map(a => {
@@ -312,7 +312,7 @@ async function route(method, path, query, body) {
   if ((m = path.match(/^\/api\/sessions\/(\d+)\/report$/))) {
     const s = sessions.find(x => x.id === +m[1]);
     await new Promise(r => setTimeout(r, 900));
-    return json({ path: `~/Documentos/JUMP-CYBERSUTRO/${s.created_at.slice(0, 10)}_${s.athlete_name.split(' ')[0]}_${TESTS[s.test_id].short}.pdf` });
+    return json({ path: `~/Documentos/CYBER-JUMP/${s.created_at.slice(0, 10)}_${s.athlete_name.split(' ')[0]}_${TESTS[s.test_id].short}.pdf` });
   }
   if ((m = path.match(/^\/api\/jumps\/(\d+)$/))) {
     const s = sessions.find(x => x.jumps.some(j => j.id === +m[1])); if (!s) return err('Salto no encontrado.', 404);
@@ -341,4 +341,4 @@ window.fetch = async (input, init = {}) => {
 };
 window.EventSource = MockEventSource;
 window.__JUMP_MOCK__ = { simulateJump, live, sessions, athletes };
-console.info('[JUMP-CYBERSUTRO] Modo maqueta activo: API y SSE simulados.');
+console.info('[CYBER-JUMP] Modo maqueta activo: API y SSE simulados.');

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+// Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 // PRUEBA DE ALFOMBRA: muestra en vivo qué sectores de la alfombra detectan el pie, para encontrar las
 // zonas con sensor y las zonas muertas antes de evaluar.
 import { api } from '../api.js';

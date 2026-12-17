@@ -1,4 +1,4 @@
-// JUMP-CYBERSUTRO — arranque de la SPA, navegación y conexión en vivo.
+// CYBER-JUMP — arranque de la SPA, navegación y conexión en vivo.
 if (new URLSearchParams(location.search).has('mock')) await import('./mock.js');
 
 const { api, connectEvents } = await import('./api.js');
@@ -27,7 +27,7 @@ const NAV = [
 const app = $('#app');
 app.innerHTML = `
   <nav class="side" aria-label="Navegación principal">
-    <a class="brand" href="#/live" aria-label="JUMP-CYBERSUTRO, inicio">${logoSVG(40)}${wordmark()}</a>
+    <a class="brand" href="#/live" aria-label="CYBER-JUMP, inicio">${logoSVG(40)}${wordmark()}</a>
     <ul class="nav">${NAV.map((n) => `<li><a href="#/${n.id}" data-nav="${n.id}" title="${n.label} (${keyLabel(n.key)})">${icon(n.icon, 22)}<span>${n.label}</span><kbd>${keyLabel(n.key)}</kbd></a></li>`).join('')}</ul>
     <div class="side-foot">
       <div class="matcard" id="matcard">
@@ -42,7 +42,7 @@ app.innerHTML = `
   <div id="toasts" class="toasts" aria-live="polite"></div>`;
 
 function renderFoot() {
-  $('#appfoot').innerHTML = `${creditHTML()}<span class="foot-app">${siteHTML()}${siteHTML() ? ' · ' : ''}${esc(META.app?.name || 'JUMP-CYBERSUTRO')}${META.app?.version ? ' v' + esc(META.app.version) : ''} · ${esc(licenseShort(author().license))}</span>`;
+  $('#appfoot').innerHTML = `${creditHTML()}<span class="foot-app">${siteHTML()}${siteHTML() ? ' · ' : ''}${esc(META.app?.name || 'CYBER-JUMP')}${META.app?.version ? ' v' + esc(META.app.version) : ''} · ${esc(licenseShort(author().license))}</span>`;
 }
 renderFoot();
 

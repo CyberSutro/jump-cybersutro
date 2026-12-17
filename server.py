@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
-"""Servidor de JUMP-CYBERSUTRO: API JSON + eventos en vivo (SSE) + archivos de la interfaz.
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
+"""Servidor de CYBER-JUMP: API JSON + eventos en vivo (SSE) + archivos de la interfaz.
 
 Uso directo (desarrollo):  python3 server.py [--port 8765] [--demo]
 Normalmente lo arranca app.py dentro de la ventana de la aplicación.
@@ -34,8 +34,8 @@ sys.path.insert(0, str(ROOT))
 import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
-APP_NAME = "JUMP-CYBERSUTRO"
-APP_VERSION = "1.3.1"
+APP_NAME = "CYBER-JUMP"
+APP_VERSION = "1.4.0"
 IS_WINDOWS = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
 AUTHOR = {
@@ -65,34 +65,48 @@ def platform_module():
     return macplat
 
 
+OLD_APP_NAME = "JUMP-CYBERSUTRO"   # nombre de las versiones 1.0 a 1.3; sus carpetas se trasladan solas
+
+
+def _adopt_old(new, old):
+    """Si existe la carpeta del nombre antiguo y aún no la nueva, la renombra (atletas, saltos y PDF
+    no se pierden al actualizar). Si no se puede renombrar, sigue usando la antigua."""
+    try:
+        if not new.exists() and old.is_dir():
+            old.rename(new)
+    except OSError:
+        return old
+    return new
+
+
 def data_dir():
-    """Carpeta de datos del usuario: ~/.local/share/jump-cybersutro (Linux, XDG),
-    %LOCALAPPDATA%\\JUMP-CYBERSUTRO (Windows) o ~/Library/Application Support/JUMP-CYBERSUTRO (macOS)."""
+    """Carpeta de datos del usuario: ~/.local/share/cyber-jump (Linux, XDG),
+    %LOCALAPPDATA%\\CYBER-JUMP (Windows) o ~/Library/Application Support/CYBER-JUMP (macOS)."""
     import os
     if IS_WINDOWS:
         import winplat
-        d = winplat.local_appdata() / APP_NAME
+        base, name, old = winplat.local_appdata(), APP_NAME, OLD_APP_NAME
     elif IS_MAC:
         import macplat
-        d = macplat.app_support() / APP_NAME
+        base, name, old = macplat.app_support(), APP_NAME, OLD_APP_NAME
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-        d = base / "jump-cybersutro"
+        name, old = "cyber-jump", "jump-cybersutro"
+    d = _adopt_old(base / name, base / old)
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def output_dir():
     if IS_WINDOWS or IS_MAC:
-        out = platform_module().documents_dir() / APP_NAME
-        out.mkdir(parents=True, exist_ok=True)
-        return out
-    try:
-        d = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=3).stdout.strip()
-    except Exception:
-        d = ""
-    base = Path(d) if d and Path(d).is_dir() else Path.home() / "Documentos"
-    out = base / APP_NAME
+        base = platform_module().documents_dir()
+    else:
+        try:
+            d = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=3).stdout.strip()
+        except Exception:
+            d = ""
+        base = Path(d) if d and Path(d).is_dir() else Path.home() / "Documentos"
+    out = _adopt_old(base / APP_NAME, base / OLD_APP_NAME)
     out.mkdir(parents=True, exist_ok=True)
     return out
 
@@ -829,7 +843,7 @@ def r_simulate(app, h, body, q):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "JumpCybersutro/" + APP_VERSION
+    server_version = "CyberJump/" + APP_VERSION
     app: JumpApp = None
 
     def log_message(self, fmt, *args):
@@ -975,7 +989,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.login_redirect():
             return
         if not self.authed():
-            return self.send_json(403, {"error": "Abre JUMP-CYBERSUTRO desde su acceso en el menú de aplicaciones."})
+            return self.send_json(403, {"error": "Abre CYBER-JUMP desde su acceso en el menú de aplicaciones."})
         path = urlparse(self.path).path
         if path == "/":
             path = "/index.html"
@@ -1033,7 +1047,7 @@ def start_server(port=0, demo=False, db_path=None, with_mat=True):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Servidor JUMP-CYBERSUTRO")
+    ap = argparse.ArgumentParser(description="Servidor CYBER-JUMP")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--demo", action="store_true", help="alfombra simulada")
     ap.add_argument("--db", default=None)

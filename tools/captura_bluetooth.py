@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# JUMP-CYBERSUTRO · Captura Bluetooth. Licencia GPL-3.0-or-later.
+# CYBER-JUMP · Captura Bluetooth. Licencia GPL-3.0-or-later.
 #
 # Graba lo que envía una alfombra de contacto Bluetooth (BLE) mientras el atleta se baja, se sube
-# y salta, para escribir después el lector de esa alfombra en JUMP-CYBERSUTRO. No cambia nada en
+# y salta, para escribir después el lector de esa alfombra en CYBER-JUMP. No cambia nada en
 # la alfombra: solo lee lo que publica y se suscribe a sus notificaciones.
 #
 #   python3 captura_bluetooth.py              guiado: busca, eliges la alfombra, sigues las fases
@@ -10,7 +10,7 @@
 #   python3 captura_bluetooth.py --autoprueba prueba completa con una alfombra simulada
 #
 # Necesita la biblioteca bleak (pip install bleak). Los programas armados ya la traen.
-"""Captura Bluetooth para alfombras de salto (JUMP-CYBERSUTRO)."""
+"""Captura Bluetooth para alfombras de salto (CYBER-JUMP)."""
 
 import argparse
 import asyncio
@@ -26,7 +26,7 @@ from collections import Counter
 from pathlib import Path
 
 VERSION = "1.0.0"
-TOOL = "JUMP-CYBERSUTRO captura Bluetooth"
+TOOL = "CYBER-JUMP captura Bluetooth"
 
 # Fases guiadas: (clave, instrucción, segundos)
 PHASES = [
@@ -526,7 +526,7 @@ async def guided(args):
     from bleak import BleakClient, BleakScanner
 
     title(f"{TOOL} {VERSION}")
-    print("Graba lo que envía tu alfombra Bluetooth para poder agregarla a JUMP-CYBERSUTRO.\n"
+    print("Graba lo que envía tu alfombra Bluetooth para poder agregarla a CYBER-JUMP.\n"
           "Antes de empezar: enciende la alfombra, déjala cerca del computador y cierra la app\n"
           "del celular que la usa (muchas alfombras aceptan una sola conexión a la vez).")
 

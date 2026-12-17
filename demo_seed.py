@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Datos de ejemplo para el modo demo: atletas ficticios con meses de historial.
 
 Se usa solo con `--demo` y solo si la base de demo está vacía. Los nombres son inventados.

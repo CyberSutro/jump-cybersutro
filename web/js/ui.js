@@ -84,7 +84,7 @@ export function reportPreview({ session = null, athlete = null, group = null }) 
     actions: [
       { label: 'Cerrar', cls: 'ghost' },
       { label: `${icon('pdf', 18)} Guardar PDF`, cls: 'primary', run: async () => {
-        try { const r = await api.groupReport(group); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/JUMP-CYBERSUTRO/')}</b>`, 'ok', 7000); }
+        try { const r = await api.groupReport(group); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/CYBER-JUMP/')}</b>`, 'ok', 7000); }
         catch (e) { toast(esc(e.message), 'error'); }
         return false;
       } },
@@ -97,7 +97,7 @@ export function reportPreview({ session = null, athlete = null, group = null }) 
     actions: [
       { label: 'Cerrar', cls: 'ghost' },
       ...(session ? [{ label: `${icon('pdf', 18)} Guardar PDF`, cls: 'primary', run: async () => {
-        try { const r = await api.report(session); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/JUMP-CYBERSUTRO/')}</b>`, 'ok', 7000); }
+        try { const r = await api.report(session); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/CYBER-JUMP/')}</b>`, 'ok', 7000); }
         catch (e) { toast(esc(e.message), 'error'); }
         return false;
       } }] : [{ label: `${icon('pdf', 18)} Imprimir / PDF`, cls: 'primary', run: async (w) => { w.querySelector('iframe').contentWindow.print(); return false; } }]),
@@ -107,7 +107,7 @@ export function reportPreview({ session = null, athlete = null, group = null }) 
 
 export async function generatePdf(sessionId, btn) {
   if (btn) { btn.disabled = true; btn.classList.add('busy'); }
-  try { const r = await api.report(sessionId); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/JUMP-CYBERSUTRO/')}</b>`, 'ok', 7000); }
+  try { const r = await api.report(sessionId); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/CYBER-JUMP/')}</b>`, 'ok', 7000); }
   catch (e) { toast(esc(e.message), 'error'); }
   finally { if (btn) { btn.disabled = false; btn.classList.remove('busy'); } }
 }

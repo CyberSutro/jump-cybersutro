@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="packaging/jump-cybersutro.svg" width="96" alt="Ícono JUMP-CYBERSUTRO">
+<img src="packaging/cyber-jump.svg" width="96" alt="Ícono CYBER-JUMP">
 
-# JUMP-CYBERSUTRO
+# CYBER-JUMP
 
 **Evaluación de saltos verticales con alfombra de contacto USB**
 SJ · CMJ · Abalakov · Drop Jump · Saltos reactivos · Test de Bosco 15 s
@@ -36,20 +36,20 @@ Software libre (GPL-3.0) · Windows 10/11, macOS y Linux · 100 % local, sin int
 
 | Sistema | Descarga | Requisitos |
 |---|---|---|
-| **Windows** | [JUMP-CYBERSUTRO-Setup.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-Setup.exe) | Windows 10 u 11 (usa Microsoft Edge, que ya viene instalado) |
-| **Mac** | [JUMP-CYBERSUTRO-macOS.dmg](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-macOS.dmg) o una línea en Terminal | macOS 11 Big Sur o posterior · Apple Silicon (M1–M4) e Intel |
+| **Windows** | [CYBER-JUMP-Setup.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/CYBER-JUMP-Setup.exe) | Windows 10 u 11 (usa Microsoft Edge, que ya viene instalado) |
+| **Mac** | [CYBER-JUMP-macOS.dmg](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/CYBER-JUMP-macOS.dmg) o una línea en Terminal | macOS 11 Big Sur o posterior · Apple Silicon (M1–M4) e Intel |
 | **Linux** | una línea en la terminal | Fedora, Ubuntu/Debian, Arch, openSUSE |
 
 En los tres sistemas: no necesita internet ni cuentas, los datos quedan solo en tu equipo y **al actualizar (instalar la versión nueva encima) tus atletas y sesiones se mantienen**. Para probarla sin alfombra, ábrela en **modo demostración**.
 
 ### Windows 10/11
 
-1. Descarga **[JUMP-CYBERSUTRO-Setup.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-Setup.exe)** y ábrelo con doble clic.
+1. Descarga **[CYBER-JUMP-Setup.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/CYBER-JUMP-Setup.exe)** y ábrelo con doble clic.
 2. Si aparece *«Windows protegió su PC»* (el programa es nuevo y no está firmado por una empresa): **Más información → Ejecutar de todas formas**.
 3. Sigue el asistente (Siguiente → Instalar). No pide contraseña de administrador.
-4. Ábrela desde el menú Inicio: **JUMP-CYBERSUTRO**. Sin alfombra: **JUMP-CYBERSUTRO (demostración)**.
+4. Ábrela desde el menú Inicio: **CYBER-JUMP**. Sin alfombra: **CYBER-JUMP (demostración)**.
 
-Desinstalar: *Configuración → Aplicaciones → JUMP-CYBERSUTRO → Desinstalar* (tus datos no se borran).
+Desinstalar: *Configuración → Aplicaciones → CYBER-JUMP → Desinstalar* (tus datos no se borran).
 
 ### Mac (macOS 11 o posterior)
 
@@ -63,13 +63,13 @@ Descarga la última versión, la copia a **Aplicaciones** y la abre. No pide con
 
 **Opción con descarga:**
 
-1. Descarga **[JUMP-CYBERSUTRO-macOS.dmg](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-macOS.dmg)** y ábrelo.
-2. Arrastra **JUMP-CYBERSUTRO** a la carpeta **Aplicaciones**.
-3. La primera vez, macOS dice que *no puede verificar al desarrollador* (la app es gratuita y no está firmada con una cuenta de pago de Apple). Ciérralo y ve a **Ajustes del Sistema → Privacidad y seguridad**; abajo aparece *«Se bloqueó JUMP-CYBERSUTRO»*: haz clic en **Abrir igualmente** y confirma. Solo se hace una vez. (En macOS 13 o anterior basta con clic derecho sobre la app → **Abrir**.)
+1. Descarga **[CYBER-JUMP-macOS.dmg](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/CYBER-JUMP-macOS.dmg)** y ábrelo.
+2. Arrastra **CYBER-JUMP** a la carpeta **Aplicaciones**.
+3. La primera vez, macOS dice que *no puede verificar al desarrollador* (la app es gratuita y no está firmada con una cuenta de pago de Apple). Ciérralo y ve a **Ajustes del Sistema → Privacidad y seguridad**; abajo aparece *«Se bloqueó CYBER-JUMP»*: haz clic en **Abrir igualmente** y confirma. Solo se hace una vez. (En macOS 13 o anterior basta con clic derecho sobre la app → **Abrir**.)
 
-La app abre a pantalla completa. Modo demostración: menú **JUMP-CYBERSUTRO → Abrir en modo demostración**. Al guardar el primer PDF, macOS pregunta si la app puede usar la carpeta Documentos: responde **Permitir**.
+La app abre a pantalla completa. Modo demostración: menú **CYBER-JUMP → Abrir en modo demostración**. Al guardar el primer PDF, macOS pregunta si la app puede usar la carpeta Documentos: responde **Permitir**.
 
-Desinstalar: arrastra JUMP-CYBERSUTRO desde Aplicaciones a la Papelera (tus datos no se borran).
+Desinstalar: arrastra CYBER-JUMP desde Aplicaciones a la Papelera (tus datos no se borran).
 
 ### Linux
 
@@ -81,23 +81,23 @@ curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/ins
 
 O descargando el código: `git clone https://github.com/cybersutro/jump-cybersutro.git && cd jump-cybersutro && ./install.sh`
 
-El instalador agrega lo que falte (Python 3, GTK 4 y WebKitGTK 6; te pedirá tu contraseña solo para eso) y crea el acceso **JUMP-CYBERSUTRO** en el menú de aplicaciones. También se abre desde la terminal:
+El instalador agrega lo que falte (Python 3, GTK 4 y WebKitGTK 6; te pedirá tu contraseña solo para eso) y crea el acceso **CYBER-JUMP** en el menú de aplicaciones. También se abre desde la terminal:
 
 ```bash
-jump-cybersutro            # pantalla completa
-jump-cybersutro --demo     # modo demostración (sin alfombra)
-jump-cybersutro --windowed # en ventana
+cyber-jump                 # pantalla completa
+cyber-jump      --demo     # modo demostración (sin alfombra)
+cyber-jump      --windowed # en ventana
 ```
 
-Desinstalar: `~/.local/share/jump-cybersutro/app/uninstall.sh` (tus datos no se borran).
+Desinstalar: `~/.local/share/cyber-jump/app/uninstall.sh` (tus datos no se borran).
 
 ### Dónde quedan tus datos
 
 | | Atletas, sesiones y saltos | Reportes PDF | Exportaciones Excel/CSV | Registro de errores |
 |---|---|---|---|---|
-| Windows | `%LOCALAPPDATA%\JUMP-CYBERSUTRO\` | `Documentos\JUMP-CYBERSUTRO\` | Descargas | `%LOCALAPPDATA%\JUMP-CYBERSUTRO\registro.txt` |
-| Mac | `~/Library/Application Support/JUMP-CYBERSUTRO/` | `Documentos/JUMP-CYBERSUTRO/` | Descargas | `~/Library/Application Support/JUMP-CYBERSUTRO/registro.txt` |
-| Linux | `~/.local/share/jump-cybersutro/` | `~/Documentos/JUMP-CYBERSUTRO/` | `~/Documentos/JUMP-CYBERSUTRO/` | la terminal |
+| Windows | `%LOCALAPPDATA%\CYBER-JUMP\` | `Documentos\CYBER-JUMP\` | Descargas | `%LOCALAPPDATA%\CYBER-JUMP\registro.txt` |
+| Mac | `~/Library/Application Support/CYBER-JUMP/` | `Documentos/CYBER-JUMP/` | Descargas | `~/Library/Application Support/CYBER-JUMP/registro.txt` |
+| Linux | `~/.local/share/cyber-jump/` | `~/Documentos/CYBER-JUMP/` | `~/Documentos/CYBER-JUMP/` | la terminal |
 
 Para respaldar o pasar los datos a otro equipo, copia la carpeta de la primera columna (con la app cerrada).
 
@@ -136,7 +136,7 @@ Las alfombras **Bluetooth** (por ejemplo, la versión inalámbrica de DM Jump) t
 
 | Sistema | Captura Bluetooth |
 |---|---|
-| Windows | Descarga [JUMP-CYBERSUTRO-CapturaBluetooth.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-CapturaBluetooth.exe) y ábrelo |
+| Windows | Descarga [CYBER-JUMP-CapturaBluetooth.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/CYBER-JUMP-CapturaBluetooth.exe) y ábrelo |
 | Mac y Linux | `curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/captura-bluetooth.sh \| bash` |
 
 La herramienta solo escucha: no cambia nada en la alfombra. Los pasos, qué contiene el archivo y cómo enviarlo están en [docs/BLUETOOTH.md](docs/BLUETOOTH.md).
@@ -171,6 +171,6 @@ Solo usa la biblioteca estándar de Python, PyGObject (GTK 4 + WebKit 6, solo en
 
 Copyright © 2026 **Luis Salinas** · Tecnólogo en Deportes y Recreación · Magíster en Ciencias de la Salud y el Deporte · Ingeniero en Ciberseguridad · [adansalinas.cl](https://adansalinas.cl)
 
-JUMP-CYBERSUTRO es software libre: puedes usarlo, estudiarlo, modificarlo y redistribuirlo bajo los términos de la [Licencia Pública General GNU v3 o posterior](LICENSE). Las versiones modificadas que distribuyas deben mantener la misma licencia.
+CYBER-JUMP es software libre: puedes usarlo, estudiarlo, modificarlo y redistribuirlo bajo los términos de la [Licencia Pública General GNU v3 o posterior](LICENSE). Las versiones modificadas que distribuyas deben mantener la misma licencia.
 
 Incluye Apache ECharts 5.6 (licencia Apache-2.0, ver `web/vendor/`).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Piezas propias de macOS, solo con la librería estándar.
 
 - Carpetas del usuario: datos en ~/Library/Application Support, documentos en ~/Documents.
@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP_NAME = "JUMP-CYBERSUTRO"
+APP_NAME = "CYBER-JUMP"
 ROOT = Path(__file__).resolve().parent
 CHROMIUM_APPS = ("Google Chrome.app/Contents/MacOS/Google Chrome",
                  "Microsoft Edge.app/Contents/MacOS/Microsoft Edge",

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
-"""JUMP-CYBERSUTRO para Windows 10/11.
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
+"""CYBER-JUMP para Windows 10/11.
 
 Arranca el servidor local y abre la interfaz en una ventana de Microsoft Edge en modo
 aplicación (sin barra de direcciones ni pestañas). La app se cierra sola cuando se cierra esa
 ventana: el servidor vigila la conexión de eventos en vivo que la interfaz mantiene abierta.
 
-Uso: JUMP-CYBERSUTRO.exe [--demo] [--windowed]
+Uso: CYBER-JUMP.exe [--demo] [--windowed]
   --demo       alfombra simulada (para probar sin el hardware)
   --windowed   ventana normal en vez de pantalla completa (F11 alterna)
   --selftest DIR   prueba interna sin ventana: genera un PDF de demostración en DIR y sale
@@ -51,7 +51,7 @@ def single_instance():
     try:
         import ctypes
         k32 = ctypes.windll.kernel32
-        single_instance.handle = k32.CreateMutexW(None, False, "Local\\JUMP-CYBERSUTRO")
+        single_instance.handle = k32.CreateMutexW(None, False, "Local\\CYBER-JUMP")
         return k32.GetLastError() != 183   # ERROR_ALREADY_EXISTS
     except Exception:
         return True
@@ -100,11 +100,11 @@ def main():
 
     redirect_output()
     if not single_instance():
-        message("JUMP-CYBERSUTRO ya está abierto.")
+        message("CYBER-JUMP ya está abierto.")
         return 0
     edge = winplat.find_edge()
     if not edge:
-        message("No se encontró Microsoft Edge, que JUMP-CYBERSUTRO usa como ventana.\n\n"
+        message("No se encontró Microsoft Edge, que CYBER-JUMP usa como ventana.\n\n"
                 "Instálalo desde https://www.microsoft.com/edge y vuelve a abrir la app.", error=True)
         return 1
 
@@ -125,7 +125,7 @@ def main():
         elif waited < FIRST_CONNECT_S:
             waited += 1
             if waited >= FIRST_CONNECT_S:
-                message("La ventana de JUMP-CYBERSUTRO no se abrió. Vuelve a intentarlo.", error=True)
+                message("La ventana de CYBER-JUMP no se abrió. Vuelve a intentarlo.", error=True)
                 break
         else:
             idle += 1

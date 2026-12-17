@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Pruebas de integración del servidor (API + flujo de saltos simulados)."""
 import json
 import sys
@@ -185,3 +185,45 @@ class ServerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RenameMigrationTest(unittest.TestCase):
+    """1.4.0: la app pasó de JUMP-CYBERSUTRO a CYBER-JUMP; las carpetas antiguas se trasladan."""
+
+    def test_old_data_folder_is_adopted(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp) / "jump-cybersutro"
+            old.mkdir()
+            (old / "jump.db").write_text("datos")
+            with mock.patch.object(server, "IS_WINDOWS", False), mock.patch.object(server, "IS_MAC", False), \
+                    mock.patch.dict(os.environ, {"XDG_DATA_HOME": tmp}):
+                d = server.data_dir()
+            self.assertEqual(d, Path(tmp) / "cyber-jump")
+            self.assertEqual((d / "jump.db").read_text(), "datos")
+            self.assertFalse(old.exists())
+
+    def test_new_folder_wins_when_both_exist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            new, old = Path(tmp) / "CYBER-JUMP", Path(tmp) / "JUMP-CYBERSUTRO"
+            new.mkdir()
+            old.mkdir()
+            self.assertEqual(server._adopt_old(new, old), new)
+            self.assertTrue(old.exists())
+
+    def test_report_folder_is_adopted(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp) / "JUMP-CYBERSUTRO"
+            old.mkdir()
+            (old / "informe.pdf").write_text("pdf")
+            fake = mock.Mock(stdout=tmp)
+            with mock.patch.object(server, "IS_WINDOWS", False), mock.patch.object(server, "IS_MAC", False), \
+                    mock.patch.object(server.subprocess, "run", return_value=fake):
+                out = server.output_dir()
+            self.assertEqual(out, Path(tmp) / "CYBER-JUMP")
+            self.assertTrue((out / "informe.pdf").exists())
+
+    def test_name(self):
+        self.assertEqual(server.APP_NAME, "CYBER-JUMP")

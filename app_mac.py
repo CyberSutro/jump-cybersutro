@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
-"""JUMP-CYBERSUTRO para macOS (11 Big Sur o posterior, Apple Silicon e Intel).
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
+"""CYBER-JUMP para macOS (11 Big Sur o posterior, Apple Silicon e Intel).
 
 Ventana nativa de Cocoa con WebKit (WKWebView, el motor de Safari, que viene con macOS) a
 pantalla completa. Al cerrar la ventana se cierra la app. También imprime los reportes a PDF.
 
-Uso: JUMP-CYBERSUTRO [--demo] [--windowed]
+Uso: CYBER-JUMP [--demo] [--windowed]
   --demo       alfombra simulada (para probar sin el hardware)
   --windowed   ventana normal en vez de pantalla completa (⌃⌘F o F11 alterna)
   --selftest DIR       prueba interna: ventana + saltos simulados + PDF en DIR, y sale
@@ -265,7 +265,7 @@ class AppDelegate(NSObject):
         import subprocess
         extra = [] if self.args.demo else ["--demo"]
         if getattr(sys, "frozen", False):
-            bundle = str(Path(sys.executable).resolve().parents[2])          # …/JUMP-CYBERSUTRO.app
+            bundle = str(Path(sys.executable).resolve().parents[2])          # …/CYBER-JUMP.app
             cmd = ["/usr/bin/open", "-n", bundle] + (["--args"] + extra if extra else [])
         else:
             cmd = [sys.executable, str(ROOT / "app_mac.py")] + extra
@@ -586,7 +586,7 @@ def main():
         app.run()
     except Exception:
         traceback.print_exc()
-        message("JUMP-CYBERSUTRO se cerró por un error. El detalle quedó en registro.txt.", error=True)
+        message("CYBER-JUMP se cerró por un error. El detalle quedó en registro.txt.", error=True)
         return 1
     return delegate.selftest_result or 0
 

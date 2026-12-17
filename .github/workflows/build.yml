@@ -1,5 +1,5 @@
-# Pruebas en Linux, Windows y macOS. Arma JUMP-CYBERSUTRO-Setup.exe (Windows) y
-# JUMP-CYBERSUTRO-macOS.dmg (Mac universal: Apple Silicon e Intel) y los prueba instalados.
+# Pruebas en Linux, Windows y macOS. Arma CYBER-JUMP-Setup.exe (Windows) y
+# CYBER-JUMP-macOS.dmg (Mac universal: Apple Silicon e Intel) y los prueba instalados.
 # Arma también la herramienta de captura Bluetooth (tools/captura_bluetooth.py) para los tres
 # sistemas y la prueba con una alfombra simulada. Al subir una etiqueta vX.Y.Z publica todo
 # en GitHub Releases.
@@ -32,18 +32,18 @@ jobs:
           python -m pip install --upgrade pip bleak pyinstaller
           python tools/captura_bluetooth.py --autoprueba --salida "$PWD/captura/src.json"
           python -m PyInstaller --noconfirm --clean --onefile --console \
-            --name JUMP-CYBERSUTRO-CapturaBluetooth-Linux \
+            --name CYBER-JUMP-CapturaBluetooth-Linux \
             --collect-submodules bleak --exclude-module tkinter \
             --distpath dist-tool --workpath build-tool tools/captura_bluetooth.py
-          dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux --version
-          dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux --autoprueba --salida "$PWD/captura/bin.json"
-          JUMP_CYBERSUTRO_CAPTURA="$PWD/dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux" \
+          dist-tool/CYBER-JUMP-CapturaBluetooth-Linux --version
+          dist-tool/CYBER-JUMP-CapturaBluetooth-Linux --autoprueba --salida "$PWD/captura/bin.json"
+          CYBER_JUMP_CAPTURA="$PWD/dist-tool/CYBER-JUMP-CapturaBluetooth-Linux" \
             bash captura-bluetooth.sh --version
 
       - uses: actions/upload-artifact@v4
         with:
-          name: JUMP-CYBERSUTRO-CapturaBluetooth-Linux
-          path: dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-Linux
+          name: CYBER-JUMP-CapturaBluetooth-Linux
+          path: dist-tool/CYBER-JUMP-CapturaBluetooth-Linux
 
   windows:
     runs-on: windows-latest
@@ -78,8 +78,8 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip pyinstaller
-          python -m PyInstaller --noconfirm --clean --windowed --name JUMP-CYBERSUTRO `
-            --icon packaging\windows\jump-cybersutro.ico `
+          python -m PyInstaller --noconfirm --clean --windowed --name CYBER-JUMP `
+            --icon packaging\windows\cyber-jump.ico `
             --add-data "web;web" `
             --hidden-import mat_win --hidden-import winplat --hidden-import demo_seed `
             --exclude-module gi --exclude-module tkinter `
@@ -88,7 +88,7 @@ jobs:
       - name: Prueba del programa armado
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath dist\JUMP-CYBERSUTRO\JUMP-CYBERSUTRO.exe `
+          $p = Start-Process -FilePath dist\CYBER-JUMP\CYBER-JUMP.exe `
                  -ArgumentList "--selftest", "$PWD\selftest\exe" -Wait -PassThru
           Get-Content selftest\exe\selftest.txt
           if ($p.ExitCode -ne 0) { throw "selftest del .exe falló ($($p.ExitCode))" }
@@ -104,9 +104,9 @@ jobs:
       - name: Prueba del instalador (instalación silenciosa + selftest)
         shell: pwsh
         run: |
-          $p = Start-Process dist\JUMP-CYBERSUTRO-Setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          $p = Start-Process dist\CYBER-JUMP-Setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "la instalación falló ($($p.ExitCode))" }
-          $exe = "$env:LOCALAPPDATA\Programs\JUMP-CYBERSUTRO\JUMP-CYBERSUTRO.exe"
+          $exe = "$env:LOCALAPPDATA\Programs\CYBER-JUMP\CYBER-JUMP.exe"
           $p = Start-Process $exe -ArgumentList "--selftest", "$PWD\selftest\inst" -Wait -PassThru
           Get-Content selftest\inst\selftest.txt
           if ($p.ExitCode -ne 0) { throw "selftest del programa instalado falló" }
@@ -118,20 +118,20 @@ jobs:
           python tools\captura_bluetooth.py --autoprueba --salida "$PWD\captura\src.json"
           if ($LASTEXITCODE -ne 0) { throw "autoprueba desde el código falló" }
           python -m PyInstaller --noconfirm --clean --onefile --console `
-            --name JUMP-CYBERSUTRO-CapturaBluetooth `
-            --icon packaging\windows\jump-cybersutro.ico `
+            --name CYBER-JUMP-CapturaBluetooth `
+            --icon packaging\windows\cyber-jump.ico `
             --collect-submodules bleak --collect-submodules winrt --exclude-module tkinter `
             --distpath dist-tool --workpath build-tool tools\captura_bluetooth.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller falló" }
-          dist-tool\JUMP-CYBERSUTRO-CapturaBluetooth.exe --autoprueba --salida "$PWD\captura\exe.json"
+          dist-tool\CYBER-JUMP-CapturaBluetooth.exe --autoprueba --salida "$PWD\captura\exe.json"
           if ($LASTEXITCODE -ne 0) { throw "autoprueba del .exe falló" }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: JUMP-CYBERSUTRO-Setup-${{ steps.ver.outputs.version }}
+          name: CYBER-JUMP-Setup-${{ steps.ver.outputs.version }}
           path: |
-            dist/JUMP-CYBERSUTRO-Setup.exe
-            dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth.exe
+            dist/CYBER-JUMP-Setup.exe
+            dist-tool/CYBER-JUMP-CapturaBluetooth.exe
             selftest/exe/selftest.pdf
 
   macos:
@@ -180,15 +180,15 @@ jobs:
 
       - name: Armar el programa (PyInstaller, universal2)
         run: |
-          "$PY" -m PyInstaller --noconfirm --clean --windowed --name JUMP-CYBERSUTRO \
-            --icon packaging/macos/jump-cybersutro.icns \
+          "$PY" -m PyInstaller --noconfirm --clean --windowed --name CYBER-JUMP \
+            --icon packaging/macos/cyber-jump.icns \
             --osx-bundle-identifier cl.cybersutro.JumpCybersutro \
             --target-arch universal2 \
             --add-data "web:web" \
             --hidden-import mat_mac --hidden-import macplat --hidden-import winplat --hidden-import demo_seed \
             --exclude-module gi --exclude-module tkinter \
             app_mac.py
-          APP=dist/JUMP-CYBERSUTRO.app
+          APP=dist/CYBER-JUMP.app
           P=$APP/Contents/Info.plist
           v=${{ steps.ver.outputs.version }}
           # plutil -replace crea la clave o la reemplaza si ya existe
@@ -199,20 +199,20 @@ jobs:
           plutil -replace NSHumanReadableCopyright -string "© 2026 Luis Salinas · GPL-3.0-or-later" "$P"
           plutil -replace NSHighResolutionCapable -bool YES "$P"
           plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking": true}' "$P"
-          plutil -replace NSDocumentsFolderUsageDescription -string "JUMP-CYBERSUTRO guarda los reportes PDF en Documentos/JUMP-CYBERSUTRO." "$P"
-          plutil -replace NSDownloadsFolderUsageDescription -string "JUMP-CYBERSUTRO guarda las exportaciones de Excel y CSV en Descargas." "$P"
+          plutil -replace NSDocumentsFolderUsageDescription -string "CYBER-JUMP guarda los reportes PDF en Documentos/CYBER-JUMP." "$P"
+          plutil -replace NSDownloadsFolderUsageDescription -string "CYBER-JUMP guarda las exportaciones de Excel y CSV en Descargas." "$P"
           plutil -lint "$P"
           plutil -p "$P"
           # firma ad-hoc (obligatoria en Apple Silicon) después de editar Info.plist
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
-          echo "Arquitecturas:"; lipo -archs "$APP/Contents/MacOS/JUMP-CYBERSUTRO"
-          lipo -archs "$APP/Contents/MacOS/JUMP-CYBERSUTRO" | grep -q x86_64
-          lipo -archs "$APP/Contents/MacOS/JUMP-CYBERSUTRO" | grep -q arm64
+          echo "Arquitecturas:"; lipo -archs "$APP/Contents/MacOS/CYBER-JUMP"
+          lipo -archs "$APP/Contents/MacOS/CYBER-JUMP" | grep -q x86_64
+          lipo -archs "$APP/Contents/MacOS/CYBER-JUMP" | grep -q arm64
 
       - name: Prueba del programa armado (Apple Silicon)
         run: |
-          code=0; dist/JUMP-CYBERSUTRO.app/Contents/MacOS/JUMP-CYBERSUTRO --selftest "$PWD/selftest/app" || code=$?
+          code=0; dist/CYBER-JUMP.app/Contents/MacOS/CYBER-JUMP --selftest "$PWD/selftest/app" || code=$?
           cat selftest/app/selftest.txt
           exit $code
 
@@ -222,7 +222,7 @@ jobs:
             softwareupdate --install-rosetta --agree-to-license || true
           fi
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
-            code=0; arch -x86_64 dist/JUMP-CYBERSUTRO.app/Contents/MacOS/JUMP-CYBERSUTRO --selftest "$PWD/selftest/intel" || code=$?
+            code=0; arch -x86_64 dist/CYBER-JUMP.app/Contents/MacOS/CYBER-JUMP --selftest "$PWD/selftest/intel" || code=$?
             cat selftest/intel/selftest.txt
             exit $code
           else
@@ -232,17 +232,17 @@ jobs:
       - name: Imagen de disco (.dmg)
         run: |
           mkdir -p dmg
-          ditto dist/JUMP-CYBERSUTRO.app dmg/JUMP-CYBERSUTRO.app
+          ditto dist/CYBER-JUMP.app dmg/CYBER-JUMP.app
           ln -s /Applications dmg/Aplicaciones
-          hdiutil create -volname JUMP-CYBERSUTRO -srcfolder dmg -ov -format UDZO dist/JUMP-CYBERSUTRO-macOS.dmg
-          hdiutil verify dist/JUMP-CYBERSUTRO-macOS.dmg
+          hdiutil create -volname CYBER-JUMP -srcfolder dmg -ov -format UDZO dist/CYBER-JUMP-macOS.dmg
+          hdiutil verify dist/CYBER-JUMP-macOS.dmg
 
       - name: Prueba del instalador (install-mac.sh con el .dmg + selftest de la app instalada)
         run: |
-          JUMP_CYBERSUTRO_DMG="$PWD/dist/JUMP-CYBERSUTRO-macOS.dmg" JUMP_CYBERSUTRO_NO_OPEN=1 bash install-mac.sh
-          APP=/Applications/JUMP-CYBERSUTRO.app
-          [[ -w /Applications ]] || APP="$HOME/Applications/JUMP-CYBERSUTRO.app"
-          code=0; "$APP/Contents/MacOS/JUMP-CYBERSUTRO" --selftest "$PWD/selftest/inst" || code=$?
+          CYBER_JUMP_DMG="$PWD/dist/CYBER-JUMP-macOS.dmg" CYBER_JUMP_NO_OPEN=1 bash install-mac.sh
+          APP=/Applications/CYBER-JUMP.app
+          [[ -w /Applications ]] || APP="$HOME/Applications/CYBER-JUMP.app"
+          code=0; "$APP/Contents/MacOS/CYBER-JUMP" --selftest "$PWD/selftest/inst" || code=$?
           cat selftest/inst/selftest.txt
           exit $code
 
@@ -267,10 +267,10 @@ jobs:
           "$PY" -m pip install --only-binary=:all: bleak pyobjc-framework-CoreBluetooth pyobjc-framework-libdispatch
           "$PY" tools/captura_bluetooth.py --autoprueba --salida "$PWD/captura/src.json"
           "$PY" -m PyInstaller --noconfirm --clean --onefile --console \
-            --name JUMP-CYBERSUTRO-CapturaBluetooth-macOS --target-arch universal2 \
+            --name CYBER-JUMP-CapturaBluetooth-macOS --target-arch universal2 \
             --collect-submodules bleak --exclude-module tkinter \
             --distpath dist-tool --workpath build-tool tools/captura_bluetooth.py
-          B=dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-macOS
+          B=dist-tool/CYBER-JUMP-CapturaBluetooth-macOS
           lipo -archs "$B"; lipo -archs "$B" | grep -q x86_64; lipo -archs "$B" | grep -q arm64
           codesign --verify --verbose=2 "$B"
           "$B" --autoprueba --salida "$PWD/captura/arm64.json"
@@ -279,15 +279,15 @@ jobs:
           else
             echo "::warning::Rosetta no disponible: no se probó la captura Bluetooth en Intel"
           fi
-          JUMP_CYBERSUTRO_CAPTURA="$PWD/$B" bash captura-bluetooth.sh --version
+          CYBER_JUMP_CAPTURA="$PWD/$B" bash captura-bluetooth.sh --version
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: JUMP-CYBERSUTRO-macOS-${{ steps.ver.outputs.version }}
+          name: CYBER-JUMP-macOS-${{ steps.ver.outputs.version }}
           path: |
-            dist/JUMP-CYBERSUTRO-macOS.dmg
-            dist-tool/JUMP-CYBERSUTRO-CapturaBluetooth-macOS
+            dist/CYBER-JUMP-macOS.dmg
+            dist-tool/CYBER-JUMP-CapturaBluetooth-macOS
             selftest/**/*.pdf
             selftest/**/*.png
             selftest/**/*.txt
@@ -308,12 +308,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           files=()
-          for n in JUMP-CYBERSUTRO-Setup.exe JUMP-CYBERSUTRO-macOS.dmg \
-                   JUMP-CYBERSUTRO-CapturaBluetooth.exe JUMP-CYBERSUTRO-CapturaBluetooth-macOS \
-                   JUMP-CYBERSUTRO-CapturaBluetooth-Linux; do
+          for n in CYBER-JUMP-Setup.exe CYBER-JUMP-macOS.dmg \
+                   CYBER-JUMP-CapturaBluetooth.exe CYBER-JUMP-CapturaBluetooth-macOS \
+                   CYBER-JUMP-CapturaBluetooth-Linux; do
             f=$(find artefactos -name "$n" -type f | head -1)
             test -n "$f" || { echo "Falta $n"; exit 1; }
             files+=("$f")
           done
           gh release create "$GITHUB_REF_NAME" "${files[@]}" \
-            --title "JUMP-CYBERSUTRO $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+            --title "CYBER-JUMP $GITHUB_REF_NAME" --notes-file .github/release-notes.md

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
-"""JUMP-CYBERSUTRO — ventana de la aplicación (GTK4 + WebKit, pantalla completa).
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
+"""CYBER-JUMP — ventana de la aplicación (GTK4 + WebKit, pantalla completa).
 
 Uso: python3 app.py [--demo] [--windowed] [--dev]
   --demo      alfombra simulada (para probar sin el hardware)
@@ -144,12 +144,12 @@ class JumpApplication(Gtk.Application):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="JUMP-CYBERSUTRO")
+    ap = argparse.ArgumentParser(description="CYBER-JUMP")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--windowed", action="store_true")
     ap.add_argument("--dev", action="store_true")
     args = ap.parse_args()
-    GLib.set_prgname("jump-cybersutro")
+    GLib.set_prgname("cyber-jump")
     GLib.set_application_name(server.APP_NAME)
     return JumpApplication(args).run([sys.argv[0]])
 

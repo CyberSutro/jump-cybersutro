@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Imprime una página web (web/report.html) a PDF usando WebKit, sin diálogos.
 
 Uso: python3 report.py URL salida.pdf

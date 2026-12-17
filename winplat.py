@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Piezas propias de Windows 10/11, solo con la librería estándar.
 
 - Carpetas del usuario (datos en %LOCALAPPDATA%, documentos en «Documentos», aunque OneDrive
@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-APP_NAME = "JUMP-CYBERSUTRO"
+APP_NAME = "CYBER-JUMP"
 CREATE_NO_WINDOW = 0x08000000
 
 

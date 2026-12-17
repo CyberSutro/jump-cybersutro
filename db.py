@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
-"""Almacenamiento SQLite de JUMP-CYBERSUTRO (atletas, sesiones, saltos)."""
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
+"""Almacenamiento SQLite de CYBER-JUMP (atletas, sesiones, saltos)."""
 import json
 import sqlite3
 import threading

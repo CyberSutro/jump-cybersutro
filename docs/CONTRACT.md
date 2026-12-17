@@ -1,4 +1,4 @@
-# JUMP-CYBERSUTRO — Contrato de integración
+# CYBER-JUMP — Contrato de integración
 
 App de evaluación de saltos con alfombra de contacto USB. Usuario único (entrenador/evaluador),
 Linux Fedora (Wayland, 1920×1080). Idioma de la interfaz: **español (Chile)**. Todo local, sin internet.
@@ -22,7 +22,7 @@ Linux Fedora (Wayland, 1920×1080). Idioma de la interfaz: **español (Chile)**.
 ## Estructura y dueños
 
 ```
-jump-cybersutro/
+cyber-jump/
   app.py          ventana GTK/WebKit, arranca server            (software)
   server.py       HTTP + API + SSE + orquestación               (software)
   db.py           SQLite                                        (software)
@@ -102,7 +102,7 @@ Un "jump dict" en listas tiene al menos `flight_ms`, `contact_ms`, `metrics`, `e
 | `DELETE /api/sessions/{id}` | |
 | `PATCH /api/jumps/{id}` | body `{excluded: bool}` |
 | `DELETE /api/jumps/{id}` | |
-| `POST /api/sessions/{id}/report` | genera PDF → `{path}` (en `~/Documentos/JUMP-CYBERSUTRO/`) |
+| `POST /api/sessions/{id}/report` | genera PDF → `{path}` (en `~/Documentos/CYBER-JUMP/`) |
 | `GET /api/sessions/{id}/export.csv` y `.xlsx` | descarga |
 | `POST /api/simulate` | body `{flight_ms, contact_ms?}` inyecta un salto falso (solo modo demo; fuera de él responde 403) |
 
@@ -119,6 +119,6 @@ Errores: HTTP 4xx con `{error: "mensaje en español"}`.
 ## Página de reporte
 
 `web/report.html?session=ID` (o `?athlete=ID` para reporte histórico): página A4 vertical, imprimible,
-fondo claro, logo/nombre JUMP-CYBERSUTRO, datos del atleta, tabla de saltos, estadísticas, gráficos ECharts
+fondo claro, logo/nombre CYBER-JUMP, datos del atleta, tabla de saltos, estadísticas, gráficos ECharts
 (con `animation: false`), índices comparativos, historial. Cuando termina de dibujar debe poner
 `document.body.dataset.ready = "1"` (report.py espera esa señal antes de imprimir).

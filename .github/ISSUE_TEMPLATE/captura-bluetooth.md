@@ -1,6 +1,6 @@
 ---
 name: Captura Bluetooth de una alfombra
-about: Envía la captura de una alfombra Bluetooth para agregarla a JUMP-CYBERSUTRO
+about: Envía la captura de una alfombra Bluetooth para agregarla a CYBER-JUMP
 title: "Captura Bluetooth: <marca y modelo>"
 labels: bluetooth
 ---

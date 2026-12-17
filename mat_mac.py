@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Lectura de la alfombra en macOS (IOKit HID Manager por ctypes, solo librería estándar).
 
 macOS reconoce la alfombra USB (p. ej. DragonRise 0079:0011, «USB Gamepad») como control de

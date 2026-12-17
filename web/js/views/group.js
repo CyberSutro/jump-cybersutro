@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+// Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 // GRUPOS: compara a los atletas elegidos en un test y genera el reporte PDF grupal.
 import { api } from '../api.js';
 import { META, esc, $, $$, num, fmt, mLabel, mUnit, testInfo, testMetrics, primaryOf, fDate, signed } from '../util.js';
@@ -159,7 +159,7 @@ export async function mount(root) {
   $('#gpdf', root).onclick = async (e) => {
     if (!guard()) return;
     const b = e.currentTarget; b.disabled = true; b.classList.add('busy');
-    try { const r = await api.groupReport(params()); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/JUMP-CYBERSUTRO/')}</b>`, 'ok', 7000); }
+    try { const r = await api.groupReport(params()); toast(`PDF guardado en <b>${esc(r?.path || '~/Documentos/CYBER-JUMP/')}</b>`, 'ok', 7000); }
     catch (err) { toast(esc(err.message), 'error'); }
     finally { b.disabled = false; b.classList.remove('busy'); }
   };

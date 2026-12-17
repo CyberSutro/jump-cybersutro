@@ -1,4 +1,4 @@
-# JUMP-CYBERSUTRO — Ciencias del deporte (`science.py`)
+# CYBER-JUMP — Ciencias del deporte (`science.py`)
 
 Este documento describe los tests, las ecuaciones, los supuestos y las limitaciones del módulo
 `science.py`. Cada fórmula o rango viene de la literatura científica citada (autor, año) o se

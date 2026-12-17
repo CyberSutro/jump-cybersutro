@@ -1,17 +1,14 @@
-## Novedades de la 1.3.1
+## Novedades de la 1.4.0
 
-### Captura Bluetooth: para agregar alfombras inalámbricas
+### La app ahora se llama CYBER-JUMP
 
-Las alfombras **Bluetooth** (por ejemplo, la versión inalámbrica de DM Jump) todavía no se pueden usar en JUMP-CYBERSUTRO, porque cada marca envía los datos a su manera. Esta versión trae una herramienta aparte para que quien tenga una ayude a agregarla. En un minuto graba lo que envía la alfombra mientras el atleta se baja, se sube y hace 5 saltos. Al final dice si encontró la señal de contacto y deja un archivo en el Escritorio para enviar. Solo escucha: no cambia nada en la alfombra.
+Antes se llamaba JUMP-CYBERSUTRO. El nombre nuevo aparece en la ventana, en el menú de aplicaciones, en las descargas y en todos los informes PDF. Las mediciones no cambian.
 
-- **Windows:** descarga **JUMP-CYBERSUTRO-CapturaBluetooth.exe** (en *Assets*) y ábrelo.
-- **Mac y Linux:** en Terminal, `curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/captura-bluetooth.sh | bash`
+Al instalar encima de una versión anterior, **tus atletas, sesiones e informes se trasladan solos** a las carpetas nuevas (*CYBER-JUMP*) la primera vez que abres la app. Los accesos directos con el nombre antiguo se reemplazan.
 
-Instrucciones completas: [docs/BLUETOOTH.md](https://github.com/CyberSutro/jump-cybersutro/blob/main/docs/BLUETOOTH.md).
+La herramienta **Captura Bluetooth** (para ayudar a agregar alfombras inalámbricas) sigue disponible con el nombre nuevo: [docs/BLUETOOTH.md](https://github.com/CyberSutro/jump-cybersutro/blob/main/docs/BLUETOOTH.md).
 
-La app no cambia respecto de la 1.3.0.
-
-## Instalar JUMP-CYBERSUTRO
+## Instalar CYBER-JUMP
 
 ### Mac (macOS 11 o posterior · Apple Silicon e Intel)
 
@@ -23,11 +20,11 @@ curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/ins
 
 La descarga, la copia a Aplicaciones y la abre, sin avisos de seguridad.
 
-**O con descarga:** baja **JUMP-CYBERSUTRO-macOS.dmg** (en *Assets*, aquí abajo), ábrelo y arrastra la app a **Aplicaciones**. La primera vez macOS dice que no puede verificar al desarrollador (la app es gratuita y no está firmada con una cuenta de pago de Apple): ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**. Solo una vez.
+**O con descarga:** baja **CYBER-JUMP-macOS.dmg** (en *Assets*, aquí abajo), ábrelo y arrastra la app a **Aplicaciones**. La primera vez macOS dice que no puede verificar al desarrollador (la app es gratuita y no está firmada con una cuenta de pago de Apple): ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**. Solo una vez.
 
 ### Windows 10/11
 
-Descarga **JUMP-CYBERSUTRO-Setup.exe** (en *Assets*), ábrelo y sigue el asistente. Si aparece *«Windows protegió su PC»*: **Más información → Ejecutar de todas formas**.
+Descarga **CYBER-JUMP-Setup.exe** (en *Assets*), ábrelo y sigue el asistente. Si aparece *«Windows protegió su PC»*: **Más información → Ejecutar de todas formas**.
 
 ### Linux
 

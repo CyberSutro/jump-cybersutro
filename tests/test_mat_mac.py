@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Luis Salinas — JUMP-CYBERSUTRO
+# Copyright (C) 2026 Luis Salinas — CYBER-JUMP
 """Pruebas del lector de macOS (mat_mac) con un HID simulado: corren en cualquier SO.
 En macOS además se abre el HID Manager real de IOKit (sin alfombra conectada)."""
 import sys

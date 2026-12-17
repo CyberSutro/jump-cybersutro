@@ -1,4 +1,4 @@
-// Cliente HTTP + SSE de JUMP-CYBERSUTRO (ver docs/CONTRACT.md)
+// Cliente HTTP + SSE de CYBER-JUMP (ver docs/CONTRACT.md)
 
 async function req(method, path, body) {
   const opts = { method, headers: {} };

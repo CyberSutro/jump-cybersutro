@@ -1,6 +1,6 @@
 # Alfombras Bluetooth: cómo ayudar a agregarlas
 
-JUMP-CYBERSUTRO lee hoy alfombras **USB** (las que el computador reconoce como control de juego). Las alfombras **Bluetooth** (por ejemplo, la versión inalámbrica de DM Jump) usan cada una su propio idioma, que no está publicado. Para aprender ese idioma hace falta grabar lo que la alfombra envía mientras alguien se sube y salta. Eso hace la **Captura Bluetooth**: con un archivo de captura se puede escribir el lector de esa alfombra.
+CYBER-JUMP lee hoy alfombras **USB** (las que el computador reconoce como control de juego). Las alfombras **Bluetooth** (por ejemplo, la versión inalámbrica de DM Jump) usan cada una su propio idioma, que no está publicado. Para aprender ese idioma hace falta grabar lo que la alfombra envía mientras alguien se sube y salta. Eso hace la **Captura Bluetooth**: con un archivo de captura se puede escribir el lector de esa alfombra.
 
 La herramienta **solo escucha**: no cambia la configuración de la alfombra ni le envía órdenes.
 
@@ -8,7 +8,7 @@ La herramienta **solo escucha**: no cambia la configuración de la alfombra ni l
 
 | Sistema | Cómo |
 |---|---|
-| **Windows 10/11** | Descarga [JUMP-CYBERSUTRO-CapturaBluetooth.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/JUMP-CYBERSUTRO-CapturaBluetooth.exe) y ábrelo con doble clic. Si aparece *«Windows protegió su PC»*: **Más información → Ejecutar de todas formas**. |
+| **Windows 10/11** | Descarga [CYBER-JUMP-CapturaBluetooth.exe](https://github.com/CyberSutro/jump-cybersutro/releases/latest/download/CYBER-JUMP-CapturaBluetooth.exe) y ábrelo con doble clic. Si aparece *«Windows protegió su PC»*: **Más información → Ejecutar de todas formas**. |
 | **Mac** (macOS 11+) | Abre **Terminal** y pega:<br>`curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/captura-bluetooth.sh \| bash`<br>La primera vez macOS pregunta si Terminal puede usar Bluetooth: responde **Permitir**. |
 | **Linux** (64 bits) | En una terminal:<br>`curl -fsSL https://raw.githubusercontent.com/cybersutro/jump-cybersutro/main/captura-bluetooth.sh \| bash` |
 

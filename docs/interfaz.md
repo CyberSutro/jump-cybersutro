@@ -1,4 +1,4 @@
-# JUMP-CYBERSUTRO — Interfaz
+# CYBER-JUMP — Interfaz
 
 SPA en HTML + CSS + JS plano (ES modules, sin build, sin CDN, sin fuentes externas). Gráficos con
 Apache ECharts 5.6 (`web/vendor/echarts.min.js`, licencia Apache-2.0). Pensada para 1920×1080 a
@@ -46,7 +46,7 @@ web/js/mock.js          maqueta de API/SSE (solo con ?mock=1)
 - **Ajustes** (F3): estado de la alfombra, modo demo (simular salto con `POST /api/simulate`),
   atajos y créditos.
 - **Pie de página** siempre visible: crédito del autor leído de `GET /api/meta` → `app.author`
-  (con respaldo local idéntico), y «JUMP-CYBERSUTRO v{versión} · GPL-3.0+».
+  (con respaldo local idéntico), y «CYBER-JUMP v{versión} · GPL-3.0+».
 
 Todo se muestra de forma genérica con `METRICS` (label, unit, decimals, higher_is_better) y `TESTS`
 (metrics, primary_metric, mode, uses_contact, needs_drop_height, protocol). Solo se asumen por nombre

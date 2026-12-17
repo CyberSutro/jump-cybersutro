@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador de JUMP-CYBERSUTRO (Linux). Licencia GPL-3.0-or-later.
+# Instalador de CYBER-JUMP (Linux). Licencia GPL-3.0-or-later.
 #
 #   ./install.sh            instala desde esta carpeta
 #   curl -fsSL <url-raw>/install.sh | bash     instala descargando desde GitHub
@@ -8,9 +8,9 @@
 # GTK4/WebKit, que se piden al gestor de paquetes con sudo si faltan.
 set -euo pipefail
 
-REPO="${JUMP_CYBERSUTRO_REPO:-https://github.com/cybersutro/jump-cybersutro}"
-BRANCH="${JUMP_CYBERSUTRO_BRANCH:-main}"
-DEST="${XDG_DATA_HOME:-$HOME/.local/share}/jump-cybersutro/app"
+REPO="${CYBER_JUMP_REPO:-https://github.com/cybersutro/jump-cybersutro}"
+BRANCH="${CYBER_JUMP_BRANCH:-main}"
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/cyber-jump/app"
 BIN="$HOME/.local/bin"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
@@ -20,7 +20,7 @@ ok() { printf '\033[1;32m✓ %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m! %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 
-c "JUMP-CYBERSUTRO · instalación"
+c "CYBER-JUMP · instalación"
 
 # 1. Código fuente: esta carpeta o descarga desde GitHub
 # Solo se usa una copia local si este script se ejecutó como archivo (./install.sh) dentro del
@@ -30,8 +30,8 @@ SRC=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
     SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
 fi
-if [[ -z "$SRC" || ! -f "$SRC/app.py" || ! -f "$SRC/packaging/jump-cybersutro.svg" ]] \
-        || ! grep -q 'APP_NAME = "JUMP-CYBERSUTRO"' "$SRC/server.py" 2>/dev/null; then
+if [[ -z "$SRC" || ! -f "$SRC/app.py" || ! -f "$SRC/packaging/cyber-jump.svg" ]] \
+        || ! grep -q 'APP_NAME = "CYBER-JUMP"' "$SRC/server.py" 2>/dev/null; then
     command -v curl >/dev/null || die "Necesitas curl"
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
@@ -76,28 +76,34 @@ if [[ "$(realpath "$SRC")" != "$(realpath "$DEST")" ]]; then
     cp -r "$SRC"/{app.py,server.py,db.py,mat.py,science.py,report.py,demo_seed.py,uninstall.sh,web,LICENSE,DEDICATORIA.md} "$DEST"/
     [[ -d "$SRC/docs" ]] && cp -r "$SRC/docs" "$DEST"/
 fi
+# Versiones anteriores se llamaban JUMP-CYBERSUTRO: se quita su copia del programa.
+# Sus datos (atletas y saltos) los traslada la app sola a la carpeta nueva al abrirse.
+OLD="${XDG_DATA_HOME:-$HOME/.local/share}/jump-cybersutro"
+rm -rf "$OLD/app"
+rm -f "$HOME/.local/bin/JUMP-CYBERSUTRO"
 ok "Aplicación en $DEST"
 
-# 4. Comando 'jump-cybersutro' (y 'JUMP-CYBERSUTRO')
+# 4. Comando 'cyber-jump' (y 'CYBER-JUMP')
 mkdir -p "$BIN"
-cat > "$BIN/jump-cybersutro" <<EOF
+cat > "$BIN/cyber-jump" <<EOF
 #!/usr/bin/env bash
 exec python3 "$DEST/app.py" "\$@"
 EOF
-chmod +x "$BIN/jump-cybersutro"
-ln -sf "$BIN/jump-cybersutro" "$BIN/JUMP-CYBERSUTRO"
-ok "Comando: jump-cybersutro"
+chmod +x "$BIN/cyber-jump"
+ln -sf "$BIN/cyber-jump" "$BIN/CYBER-JUMP"
+ln -sf "$BIN/cyber-jump" "$BIN/jump-cybersutro"   # el nombre antiguo sigue funcionando
+ok "Comando: cyber-jump"
 
 # 5. Ícono y acceso en el menú de aplicaciones
 mkdir -p "$APPS" "$ICONS"
-cp "$SRC/packaging/jump-cybersutro.svg" "$ICONS/cl.cybersutro.JumpCybersutro.svg"
+cp "$SRC/packaging/cyber-jump.svg" "$ICONS/cl.cybersutro.JumpCybersutro.svg"
 cat > "$APPS/cl.cybersutro.JumpCybersutro.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=JUMP-CYBERSUTRO
+Name=CYBER-JUMP
 GenericName=Evaluación de saltos
 Comment=Mide saltos con una alfombra de contacto USB
-Exec=$BIN/jump-cybersutro
+Exec=$BIN/cyber-jump
 Icon=cl.cybersutro.JumpCybersutro
 Terminal=false
 Categories=Education;Science;Sports;
@@ -118,4 +124,4 @@ if ! ls /dev/input/by-id/*Gamepad*event* >/dev/null 2>&1; then
 fi
 
 echo
-c "Listo. Escribe:  jump-cybersutro        (o --demo para probar sin alfombra)"
+c "Listo. Escribe:  cyber-jump        (o --demo para probar sin alfombra)"
