@@ -69,13 +69,25 @@ OLD_APP_NAME = "JUMP-CYBERSUTRO"   # nombre de las versiones 1.0 a 1.3; sus carp
 
 
 def _adopt_old(new, old):
-    """Si existe la carpeta del nombre antiguo y aún no la nueva, la renombra (atletas, saltos y PDF
-    no se pierden al actualizar). Si no se puede renombrar, sigue usando la antigua."""
+    """Trae lo que haya en la carpeta del nombre antiguo a la nueva (atletas, saltos y PDF no se
+    pierden al actualizar). Si la nueva ya existe (p. ej. la creó el instalador), se mueven los
+    elementos que aún no tenga. Si no se puede mover, sigue usando la antigua."""
     try:
-        if not new.exists() and old.is_dir():
+        if not old.is_dir():
+            return new
+        if not new.exists():
             old.rename(new)
+            return new
+        for item in list(old.iterdir()):
+            dest = new / item.name
+            if not dest.exists():
+                item.rename(dest)
+        try:
+            old.rmdir()            # solo si quedó vacía
+        except OSError:
+            pass
     except OSError:
-        return old
+        return old if not new.exists() else new
     return new
 
 

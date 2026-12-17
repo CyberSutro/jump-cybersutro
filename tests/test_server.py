@@ -204,13 +204,17 @@ class RenameMigrationTest(unittest.TestCase):
             self.assertEqual((d / "jump.db").read_text(), "datos")
             self.assertFalse(old.exists())
 
-    def test_new_folder_wins_when_both_exist(self):
+    def test_merge_when_installer_created_new_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
-            new, old = Path(tmp) / "CYBER-JUMP", Path(tmp) / "JUMP-CYBERSUTRO"
-            new.mkdir()
-            old.mkdir()
+            new, old = Path(tmp) / "cyber-jump", Path(tmp) / "jump-cybersutro"
+            (new / "app").mkdir(parents=True)
+            (old / "app").mkdir(parents=True)
+            (old / "jump.db").write_text("datos")
+            (new / "app" / "nuevo.py").write_text("v1.4")
             self.assertEqual(server._adopt_old(new, old), new)
-            self.assertTrue(old.exists())
+            self.assertEqual((new / "jump.db").read_text(), "datos")
+            self.assertTrue((new / "app" / "nuevo.py").exists())   # no pisa lo nuevo
+            self.assertTrue((old / "app").exists())                 # lo repetido queda en la antigua
 
     def test_report_folder_is_adopted(self):
         from unittest import mock

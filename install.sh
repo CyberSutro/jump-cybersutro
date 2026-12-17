@@ -69,6 +69,14 @@ else
 fi
 
 # 3. Copiar la aplicación (los datos del usuario viven aparte y no se tocan)
+# Versiones anteriores se llamaban JUMP-CYBERSUTRO: sus datos pasan a la carpeta nueva.
+OLD="${XDG_DATA_HOME:-$HOME/.local/share}/jump-cybersutro"
+NEW="$(dirname "$DEST")"
+if [[ -d "$OLD" && ! -e "$NEW" ]]; then
+    mv "$OLD" "$NEW"
+    rm -rf "$NEW/app"
+    ok "Datos trasladados a $NEW"
+fi
 mkdir -p "$DEST"
 if [[ "$(realpath "$SRC")" != "$(realpath "$DEST")" ]]; then
     rm -rf "$DEST"
@@ -76,9 +84,7 @@ if [[ "$(realpath "$SRC")" != "$(realpath "$DEST")" ]]; then
     cp -r "$SRC"/{app.py,server.py,db.py,mat.py,science.py,report.py,demo_seed.py,uninstall.sh,web,LICENSE,DEDICATORIA.md} "$DEST"/
     [[ -d "$SRC/docs" ]] && cp -r "$SRC/docs" "$DEST"/
 fi
-# Versiones anteriores se llamaban JUMP-CYBERSUTRO: se quita su copia del programa.
-# Sus datos (atletas y saltos) los traslada la app sola a la carpeta nueva al abrirse.
-OLD="${XDG_DATA_HOME:-$HOME/.local/share}/jump-cybersutro"
+# Copia antigua del programa (si quedó algún dato allí, la app lo trae sola al abrirse)
 rm -rf "$OLD/app"
 rm -f "$HOME/.local/bin/JUMP-CYBERSUTRO"
 ok "Aplicación en $DEST"
