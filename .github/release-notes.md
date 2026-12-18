@@ -1,12 +1,20 @@
-## Novedades de la 1.4.0
+## Novedades de la 1.4.1
 
-### La app ahora se llama CYBER-JUMP
+### Borrar saltos al instante en la pantalla En vivo
 
-Antes se llamaba JUMP-CYBERSUTRO. El nombre nuevo aparece en la ventana, en el menú de aplicaciones, en las descargas y en todos los informes PDF. Las mediciones no cambian.
+Si un salto no sirve, bórralo en el momento con:
 
-Al instalar encima de una versión anterior, **tus atletas, sesiones e informes se trasladan solos** a las carpetas nuevas (*CYBER-JUMP*) la primera vez que abres la app. Los accesos directos con el nombre antiguo se reemplazan.
+- el botón **Borrar** junto a «Último salto», arriba del número grande,
+- la tecla **Supr** (en Mac, la tecla **delete ⌫**),
+- o el basurero de cada fila del Registro.
 
-La herramienta **Captura Bluetooth** (para ayudar a agregar alfombras inalámbricas) sigue disponible con el nombre nuevo: [docs/BLUETOOTH.md](https://github.com/CyberSutro/jump-cybersutro/blob/main/docs/BLUETOOTH.md).
+Ya no pide confirmación: aparece un aviso con **Deshacer** durante unos segundos por si te equivocas, y el salto vuelve con su mismo número y valores.
+
+### Menos saltos falsos después de aterrizar
+
+Al reacomodar el peso justo después de caer, la alfombra a veces deja de marcar contacto unos 200–300 ms y aparecía un segundo «salto» pequeño. Ahora se descarta solo cuando claramente no es el salto real.
+
+**Consejo:** la alfombra puede dejar de detectar a una persona que mueve mucho el peso de un pie al otro. Pide al atleta que se quede quieto antes y después de cada salto, y usa la pantalla **Alfombra** para ver qué sectores marcan.
 
 ## Instalar CYBER-JUMP
 
