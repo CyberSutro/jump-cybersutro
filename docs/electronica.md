@@ -78,6 +78,10 @@ Interpretación:
   ≥ `prelude_ratio = 1.2` veces el mayor de los anteriores, los anteriores son artefactos de la
   descarga y se descartan. Solo se emite el último, con `contact_ms` contado desde el inicio del
   apoyo. Esto codifica el hallazgo: los artefactos van antes del salto real y son más cortos.
+- Lo mismo vale **después** del salto: si en la cadena hay un vuelo dominante (≥ 1,2 veces todos
+  los demás), los demás se descartan aunque vengan después. Caso real (18-12-2026, sesión SJ): tras
+  un salto de 456 ms la persona apoya 112 ms y la alfombra se abre 280 ms mientras reacomoda el
+  peso; antes eso salía como un segundo "salto" de 9,6 cm.
 - Si la cadena llega a 5 vuelos, es una serie reactiva (RJ): se emite todo y el resto de la serie
   sale en vivo.
 - `contact_from_landing = True` solo si el contacto empezó con un aterrizaje (o una caída desde
@@ -116,9 +120,17 @@ Se descartaron como preludios los vuelos falsos de 416, 152, 216 y 392 ms. Sin l
 - **Primer rebote:** 392 ms (primer flanco) o 304 ms (último flanco). La regla del primer flanco
   sale del rebote de 48 ms descrito en el contrato. Además, el primer salto de una serie suele ser
   más alto, porque lleva contramovimiento.
+- **Aperturas con la persona de pie** (`tests/probe_parado_moviendo_peso.log`, 18-12-2026): de
+  pie y moviendo el peso sin despegar (pasar el peso de un pie al otro, puntillas, flexionar), la
+  alfombra deja **todos** los sectores libres durante 130 ms a 1,2 s (vistos: 312, 1160, 808, 176,
+  128 ms). Con la persona quieta no pasa (K288 firme 9 s). Si esas aperturas quedan aisladas
+  (con más de 0,8 s de apoyo antes y después), no hay contexto que las separe de un salto real:
+  ningún sector informa contacto. La pantalla muestra EN EL AIRE y se puede registrar un salto
+  falso. Es un límite de la alfombra: hay que pedir al atleta que se quede quieto antes y después
+  de cada salto, y revisar con "Prueba de alfombra" qué sectores dejan de marcar.
 - El filtro de preludios es una **heurística fundada en el mecanismo de descarga, no una ley
-  física**. Riesgo: en una serie de 2 a 4 saltos encadenados en que el último sea ≥ 20 % más alto
-  que todos los anteriores, solo se conserva el último. En un test de un solo salto eso es lo
+  física**. Riesgo: en una serie de 2 a 4 saltos encadenados en que uno sea ≥ 20 % más alto
+  que todos los demás, solo se conserva ese. En un test de un solo salto eso es lo
   deseado. En un RJ de 5 o más saltos no aplica.
 
 ## 5. Precisión esperada

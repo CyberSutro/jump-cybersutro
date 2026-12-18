@@ -841,6 +841,33 @@ def r_jump_del(app, h, body, q, jid):
     return {"ok": True}
 
 
+@route("POST", "/api/jumps/restore")
+def r_jump_restore(app, h, body, q):
+    """Deshacer un borrado: recibe el salto tal como lo entregó la API antes de borrarlo."""
+    try:
+        jid, sid, idx = int(body["id"]), int(body["session_id"]), int(body["idx"])
+        flight = float(body["flight_ms"])
+    except (KeyError, TypeError, ValueError):
+        raise ApiError(400, "Salto inválido")
+    if not app.db.session_row(sid):
+        raise ApiError(404, "Sesión no encontrada")
+    if app.db.jump(jid):
+        raise ApiError(409, "El salto ya existe")
+    metrics = body.get("metrics") if isinstance(body.get("metrics"), dict) else {}
+    contact = body.get("contact_ms")
+    t0 = body.get("t_takeoff")
+    j = app.db.restore_jump({
+        "id": jid, "session_id": sid, "idx": idx, "flight_ms": flight,
+        "contact_ms": None if contact is None else float(contact),
+        "t_takeoff": None if t0 is None else float(t0),
+        "excluded": bool(body.get("excluded")),
+        "exclusion_reason": body.get("exclusion_reason") if body.get("excluded") else None,
+        "metrics": metrics,
+    })
+    app.broadcast("session", app.session_full(sid))
+    return j
+
+
 @route("POST", "/api/simulate")
 def r_simulate(app, h, body, q):
     if not app.demo:

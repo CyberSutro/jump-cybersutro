@@ -31,6 +31,7 @@ export const api = {
   deleteSession: (id) => req('DELETE', `/sessions/${id}`),
   setExcluded: (jumpId, excluded) => req('PATCH', `/jumps/${jumpId}`, { excluded }),
   deleteJump: (jumpId) => req('DELETE', `/jumps/${jumpId}`),
+  restoreJump: (jump) => req('POST', '/jumps/restore', jump),
   report: (id) => req('POST', `/sessions/${id}/report`, {}),
   simulate: (flight_ms, contact_ms) => req('POST', '/simulate', contact_ms == null ? { flight_ms } : { flight_ms, contact_ms }),
   exportUrl: (id, ext) => `/api/sessions/${id}/export.${ext}`,

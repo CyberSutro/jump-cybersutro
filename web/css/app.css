@@ -270,6 +270,13 @@ label.need input { border-color: rgba(245, 181, 61, .55); }
 .hero-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: auto 1fr auto; column-gap: 20px; padding: 14px 14px 0; min-height: 0; }
 .hero-label { grid-column: 1 / -1; display: flex; gap: 10px; align-items: baseline; font-size: 14px; text-transform: uppercase; letter-spacing: .14em; color: var(--text-3); font-weight: 700; }
 .hero-idx { color: var(--text-2); letter-spacing: .04em; }
+.hero-del.btn.sm { margin: -8px 0 -8px 8px; align-self: center; height: 30px; padding: 0 10px; gap: 6px; font-size: 13.5px; text-transform: none; letter-spacing: 0; color: var(--text-2); }
+.hero-del:hover { color: var(--red); border-color: rgba(242, 119, 122, .5); background: var(--red-t); }
+.hero-del kbd { margin-left: 2px; }
+@container hero (max-width: 560px) { .hero-del kbd { display: none; } }
+.toast-act { align-items: center; }
+.toast-act > div { flex: 1; }
+.toast-act .btn { flex: none; }
 .hero-num { grid-column: 1; grid-row: 2; align-self: center; display: flex; align-items: baseline; gap: 14px; line-height: .86; font-variant-numeric: tabular-nums; }
 .hero-num span { font-size: 184px; font-weight: 800; letter-spacing: -.045em; color: #F4F8FB; }
 .hero-num small { font-size: 42px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }

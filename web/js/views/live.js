@@ -2,13 +2,14 @@
 import { api } from '../api.js';
 import { store, on, savePrefs } from '../store.js';
 import { META, esc, $, $$, num, fmt, signed, mLabel, mUnit, mDec, mHib, testInfo, testMetrics, isContinuous, usesContact,
-  statsFor, bestJump, initials, fDateTime, fDate, age } from '../util.js';
+  statsFor, bestJump, initials, fDateTime, fDate, age, IS_MAC } from '../util.js';
 import { icon } from '../icons.js';
-import { toast, modal, athleteForm, confirmDlg } from '../ui.js';
+import { toast, toastAction, modal, athleteForm, confirmDlg } from '../ui.js';
 import { chart, dispose, sessionBars, flightContact } from '../charts.js';
 
 const G = 9.81;
 const HK = 'height_cm';
+const DEL_KEY = IS_MAC ? '⌫' : 'Supr';   // en Mac la tecla «delete» envía Backspace
 
 export async function mount(root) {
   const S = {
@@ -32,7 +33,8 @@ export async function mount(root) {
             <span class="status-ms" id="airms"></span>
           </div>
           <div class="hero-body">
-            <div class="hero-label"><span>Último salto</span><span id="hidx" class="hero-idx"></span></div>
+            <div class="hero-label"><span>Último salto</span><span id="hidx" class="hero-idx"></span>
+              <button class="btn ghost sm hero-del" id="hdel" type="button" hidden title="Borrar este salto (tecla ${DEL_KEY})">${icon('trash', 16)} Borrar<kbd>${DEL_KEY}</kbd></button></div>
             <div class="hero-num" id="hnum"><span id="hval">—</span><small>cm</small></div>
             <div class="hero-sub" id="hsub"></div>
             <div class="hero-cmp" id="hcmp"></div>
@@ -282,8 +284,11 @@ export async function mount(root) {
     hv.classList.toggle('nil', !last);
     $('#hidx', root).textContent = last && !S.provisional ? `#${last.idx ?? js.length}` : '';
     const tc = last?.contact_ms ?? last?.metrics?.contact_ms;
+    const canDel = !!(last && !S.provisional && last.id != null && js.some((x) => x.id === last.id));
     $('#hsub', root).innerHTML = last ? `<span>Vuelo <b>${num(last.flight_ms ?? last.metrics?.flight_ms, 0)} ms</b></span>${usesContact(tid()) && tc != null ? `<span>Contacto <b>${num(tc, 0)} ms</b></span>` : ''}${last.excluded ? '<span class="tag">excluido</span>' : ''}`
       : `<span class="muted">${s ? (store.capturing ? 'Esperando el primer salto…' : 'Captura en pausa') : 'Sin sesión activa'}</span>`;
+    const hdel = $('#hdel', root);
+    hdel.hidden = !canDel; hdel.onclick = () => removeJump(last);
     // comparaciones
     let cmp = '';
     if (last && !S.provisional && last.metrics?.[HK] != null) {
@@ -374,11 +379,26 @@ export async function mount(root) {
     try { await api.setExcluded(j.id, !j.excluded); j.excluded = !j.excluded; renderData(); refreshSession(); }
     catch (e) { toast(esc(e.message), 'error'); }
   }
+  // Borrado inmediato (sin confirmar) con "Deshacer": en vivo hay que poder quitar rápido un salto malo.
   async function removeJump(j) {
-    if (!j) return;
-    if (!await confirmDlg('Borrar salto', `¿Borrar definitivamente el salto #${j.idx} (${fmt(j.metrics?.[HK], HK, true)})? Si solo quieres que no cuente en las estadísticas, usa <b>Excluir</b>.`)) return;
-    try { await api.deleteJump(j.id); const s = sess(); s.jumps = s.jumps.filter((x) => x.id !== j.id); if (S.last?.id === j.id) S.last = null; renderData(); refreshSession(); }
-    catch (e) { toast(esc(e.message), 'error'); }
+    if (!j || j.id == null) return;
+    const copy = JSON.parse(JSON.stringify(j));
+    try {
+      await api.deleteJump(j.id);
+      const s = sess(); if (s) s.jumps = (s.jumps || []).filter((x) => x.id !== j.id);
+      if (S.last?.id === j.id) S.last = null;
+      if (S.newId === j.id) S.newId = null;
+      renderData(); refreshSession();
+      toastAction(`Salto #${esc(copy.idx)} borrado (${esc(fmt(copy.metrics?.[HK], HK, true))}).`, 'Deshacer', async () => {
+        try { await api.restoreJump(copy); refreshSession(); toast(`Salto #${esc(copy.idx)} recuperado.`, 'ok'); }
+        catch (e) { toast(esc(e.message), 'error'); }
+      });
+    } catch (e) { toast(esc(e.message), 'error'); }
+  }
+  function removeLastJump() {
+    const js = jumps(); if (!sess() || S.provisional || !js.length) return;
+    const last = (S.last && js.find((x) => x.id === S.last.id)) || js[js.length - 1];
+    removeJump(last);
   }
 
   function renderData() { renderHero(); renderKpis(); renderChart(); renderTable(); }
@@ -414,7 +434,9 @@ export async function mount(root) {
   off.push(on('state', () => { renderAll(); loadPR(); }));
 
   const onKey = (e) => {
-    if (e.code !== 'Space' || /INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName) || document.querySelector('.modal-wrap')) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.querySelector('.modal-wrap')) return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); removeLastJump(); return; }
+    if (e.code !== 'Space' || document.activeElement?.tagName === 'BUTTON') return;
     e.preventDefault(); if (sess()) toggleCapture();
   };
   document.addEventListener('keydown', onKey);

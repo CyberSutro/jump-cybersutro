@@ -68,7 +68,18 @@ class ServerTest(unittest.TestCase):
         j = full["jumps"][1]
         self.assertTrue(self.call("PATCH", f"/api/jumps/{j['id']}", {"excluded": True})[1]["excluded"])
         self.assertNotEqual(self.call("GET", f"/api/sessions/{s['id']}")[1]["best_jump_id"], j["id"])
-        self.call("DELETE", f"/api/jumps/{full['jumps'][2]['id']}")
+        gone = full["jumps"][2]
+        self.call("DELETE", f"/api/jumps/{gone['id']}")
+        self.assertEqual(len(self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]), 2)
+        # deshacer el borrado: vuelve con el mismo id, número y métricas
+        st, back = self.call("POST", "/api/jumps/restore", gone)
+        self.assertEqual(st, 200)
+        self.assertEqual((back["id"], back["idx"]), (gone["id"], gone["idx"]))
+        self.assertEqual(back["metrics"], gone["metrics"])
+        self.assertEqual(len(self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]), 3)
+        self.assertEqual(self.call("POST", "/api/jumps/restore", gone)[0], 409)     # ya existe
+        self.assertEqual(self.call("POST", "/api/jumps/restore", {"id": 1})[0], 400)
+        self.call("DELETE", f"/api/jumps/{gone['id']}")
         self.assertEqual(len(self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]), 2)
         # historial, sesiones, índices
         st, hist = self.call("GET", f"/api/athletes/{a['id']}/history?test=cmj&metric=height_cm")

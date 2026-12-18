@@ -28,6 +28,8 @@ web/js/mock.js          maqueta de API/SSE (solo con ?mock=1)
 - **En vivo** (F1): panel izquierdo para elegir atleta (búsqueda o «Nuevo»), test (con su protocolo),
   masa corporal, carga extra y altura de caída (si el test la pide). Botón grande INICIAR → crea la sesión
   y empieza a capturar; luego PAUSAR/REANUDAR (también con **Espacio**) y TERMINAR SESIÓN.
+  Un salto que no sirve se borra al instante con el botón **Borrar** bajo el número grande, con la tecla
+  **Supr** (⌫ en Mac) o con el basurero de la tabla; aparece un aviso con **Deshacer** por unos segundos.
   Al centro: franja de estado de la alfombra (CONTACTO verde lima / EN EL AIRE cian con cronómetro de
   vuelo / SIN CONTACTO / DESCONECTADA), reacciona al evento SSE `contact` sin pasar por red ni re-render.
   Altura del último salto en 184 px (legible a ~4 m), provisional al llegar `landing` y definitiva con `jump`;

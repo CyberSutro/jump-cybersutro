@@ -107,6 +107,7 @@ Para respaldar o pasar los datos a otro equipo, copia la carpeta de la primera c
 |---|---|---|---|
 | En vivo · Atletas · Grupos · Alfombra · Ajustes | F1 · F2 · F3 · F4 · F5 | ⌘1 · ⌘2 · ⌘3 · ⌘4 · ⌘5 (o fn+F1…F5) | F1 · F2 · F3 · F4 · F5 |
 | Iniciar / pausar captura | Espacio | Espacio | Espacio |
+| Borrar el último salto (En vivo; se puede deshacer) | Supr | ⌫ (delete) | Supr |
 | Pantalla completa | F11 | ⌃⌘F | F11 |
 | Recargar | Ctrl+R | ⌘R | Ctrl+R |
 | Salir | Alt+F4 | ⌘Q | Ctrl+Q |

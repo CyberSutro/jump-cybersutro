@@ -13,6 +13,19 @@ export function toast(msg, kind = 'info', ms = 4200) {
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
 }
 
+// Aviso con un botón de acción (p. ej. Deshacer). La acción solo se puede usar una vez.
+export function toastAction(msg, label, onAction, kind = 'info', ms = 7000) {
+  const host = $('#toasts');
+  const t = document.createElement('div');
+  t.className = `toast toast-${kind} toast-act`;
+  t.setAttribute('role', 'status');
+  t.innerHTML = `${icon(kind === 'error' ? 'alert' : kind === 'ok' ? 'check' : 'info', 20)}<div>${msg}</div><button class="btn ghost sm" type="button">${esc(label)}</button>`;
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+  const timer = setTimeout(close, ms);
+  t.querySelector('button').onclick = () => { clearTimeout(timer); close(); onAction(); };
+  host.appendChild(t);
+}
+
 export function modal({ title, body, actions = [], wide = false, onMount }) {
   return new Promise((resolve) => {
     const wrap = document.createElement('div');

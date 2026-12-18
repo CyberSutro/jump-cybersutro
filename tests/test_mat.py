@@ -159,6 +159,20 @@ class TestSynthetic(unittest.TestCase):
         j = jumps(run(segs))
         self.assertEqual([round(f) for f, _, _ in j], [520])
 
+    def test_landing_resettle_artifact_removed(self):
+        # Caso real (sesión SJ, 18-12-2026): salto de 456 ms y, 112 ms después de aterrizar,
+        # la alfombra se abre 280 ms con el atleta encima mientras se reacomoda.
+        segs = [STAND, (False, 456), (True, 112), (False, 280), STAND]
+        j = jumps(run(segs))
+        self.assertEqual([round(f) for f, _, _ in j], [456])
+        self.assertAlmostEqual(j[0][1], 2000, delta=0.5)
+
+    def test_prelude_and_resettle_removed(self):
+        segs = [STAND, (False, 300), (True, 400), (False, 520), (True, 300), (False, 250), STAND]
+        j = jumps(run(segs))
+        self.assertEqual([round(f) for f, _, _ in j], [520])
+        self.assertAlmostEqual(j[0][1], 2700, delta=0.5)   # apoyo desde el inicio de la cadena
+
     def test_two_separate_cmj_not_merged(self):
         segs = [STAND, (False, 500), STAND, (False, 450), STAND]
         self.assertEqual(len(jumps(run(segs))), 2)

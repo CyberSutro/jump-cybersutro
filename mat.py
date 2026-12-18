@@ -175,10 +175,11 @@ class JumpSegmenter:
     """Convierte flancos filtrados en saltos válidos y los emite.
 
     Saltos encadenados (separados por contactos <= stance_ms) se agrupan. Si la
-    cadena tiene hasta max_prelude+1 vuelos y el último es >= prelude_ratio veces
-    el mayor de los anteriores, los anteriores se consideran artefactos del
-    contramovimiento (la alfombra se abre al descargar peso) y solo se emite el
-    último. Si la cadena crece más, es una serie reactiva: se emite todo en vivo.
+    cadena tiene hasta max_prelude+1 vuelos y uno de ellos es >= prelude_ratio
+    veces el mayor de los demás, los demás se consideran artefactos (la alfombra
+    se abre al descargar peso en el contramovimiento, o al reacomodarse después
+    de aterrizar) y solo se emite el dominante. Si la cadena crece más, es una
+    serie reactiva: se emite todo en vivo.
     """
 
     def __init__(self, cfg, emit):
@@ -266,9 +267,14 @@ class JumpSegmenter:
             return
         ratio = self.cfg["prelude_ratio"]
         if ratio and len(chain) >= 2:
-            last, prev = chain[-1], chain[:-1]
-            if last["flight_ms"] >= ratio * max(j["flight_ms"] for j in prev):
-                self.discarded.extend(prev)
+            # El vuelo dominante es el salto real; los demás de la cadena son artefactos:
+            # antes, de la descarga del contramovimiento; después, del reacomodo del peso
+            # al aterrizar (la alfombra se abre unos 200-300 ms con el atleta encima).
+            best = max(range(len(chain)), key=lambda i: chain[i]["flight_ms"])
+            last = chain[best]
+            others = chain[:best] + chain[best + 1:]
+            if last["flight_ms"] >= ratio * max(j["flight_ms"] for j in others):
+                self.discarded.extend(others)
                 merged = dict(last)
                 merged["contact_start"] = chain[0]["contact_start"]
                 merged["from_landing"] = chain[0]["from_landing"]

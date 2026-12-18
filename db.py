@@ -159,5 +159,15 @@ class DB:
                 (int(excluded), reason if excluded else None, jid))
         return self.jump(jid)
 
+    def restore_jump(self, j):
+        """Vuelve a insertar un salto recién borrado (Deshacer), con su mismo id y número."""
+        with self.lock:
+            self._x(
+                "INSERT INTO jumps (id, session_id, idx, t_takeoff, flight_ms, contact_ms, excluded, exclusion_reason, metrics)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (j["id"], j["session_id"], j["idx"], j.get("t_takeoff"), j["flight_ms"], j.get("contact_ms"),
+                 int(bool(j.get("excluded"))), j.get("exclusion_reason"), json.dumps(j.get("metrics") or {})))
+        return self.jump(j["id"])
+
     def delete_jump(self, jid):
         self._x("DELETE FROM jumps WHERE id=?", (jid,))

@@ -314,6 +314,12 @@ async function route(method, path, query, body) {
     await new Promise(r => setTimeout(r, 900));
     return json({ path: `~/Documentos/CYBER-JUMP/${s.created_at.slice(0, 10)}_${s.athlete_name.split(' ')[0]}_${TESTS[s.test_id].short}.pdf` });
   }
+  if (path === '/api/jumps/restore' && method === 'POST') {
+    const s = sessions.find(x => x.id === +body.session_id); if (!s) return err('Sesión no encontrada.', 404);
+    if (s.jumps.some(j => j.id === +body.id)) return err('El salto ya existe.', 409);
+    s.jumps.push(clone(body)); s.jumps.sort((a, b) => a.idx - b.idx);
+    finalize(s); emit('session', clone(s)); return json(clone(body));
+  }
   if ((m = path.match(/^\/api\/jumps\/(\d+)$/))) {
     const s = sessions.find(x => x.jumps.some(j => j.id === +m[1])); if (!s) return err('Salto no encontrado.', 404);
     const j = s.jumps.find(x => x.id === +m[1]);
