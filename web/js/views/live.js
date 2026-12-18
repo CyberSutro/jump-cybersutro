@@ -423,9 +423,9 @@ export async function mount(root) {
   off.push(on('jump_rejected', (d) => {
     S.provisional = null; renderHero();
     const el = $('#reject', root);
-    el.innerHTML = `${icon('alert', 22)}<div><b>Salto no registrado</b><span>${esc(d?.reason || 'No cumple los criterios del test.')}${d?.flight_ms ? ` · vuelo ${num(d.flight_ms, 0)} ms` : ''}</span></div>`;
+    el.innerHTML = `${icon('alert', 22)}<div><b>${esc(d?.title || 'Salto no registrado')}</b><span>${esc((d?.title && d?.reason?.startsWith(d.title + ': ') ? d.reason.charAt(d.title.length + 2).toUpperCase() + d.reason.slice(d.title.length + 3) : d?.reason) || 'No cumple los criterios del test.')}${d?.flight_ms ? ` · vuelo ${num(d.flight_ms, 0)} ms` : ''}</span></div>`;
     el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-    clearTimeout(S.rejectTimer); S.rejectTimer = setTimeout(() => { el.hidden = true; }, 5000);
+    clearTimeout(S.rejectTimer); S.rejectTimer = setTimeout(() => { el.hidden = true; }, d?.title === 'Medición dudosa' ? 10000 : 5000);
   }));
   off.push(on('session', (d) => {
     if (sess() && d?.id === sess().id) { if (S.last) S.last = (d.jumps || []).find((j) => j.id === S.last.id) || S.last; renderData(); renderSetup(); }

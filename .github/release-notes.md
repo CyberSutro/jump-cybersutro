@@ -1,3 +1,15 @@
+## Novedades de la 1.4.2
+
+### Aviso de «Medición dudosa»
+
+Si la alfombra no detecta bien los pies, el tiempo de vuelo puede salir inflado (por ejemplo, un SJ de 39 cm en alguien que salta 23). Ahora la app lo detecta: cuando la alfombra se corta justo antes del salto y solo un sector marca el despegue, o cuando se despega en un sector y se cae en otro, el salto queda **excluido como «Medición dudosa»** y aparece un aviso. Si estás seguro de que fue bueno, inclúyelo con el ojo.
+
+**Consejo:** ubica los pies sobre la unión de dos sectores de la alfombra. Párate en puntillas: la pantalla debe seguir diciendo CONTACTO.
+
+### Drop Jump corregido
+
+En el test **DJ** todos los saltos quedaban excluidos con el motivo «no partió desde posición quieta». Ya se registran normalmente, con su tiempo de contacto y RSI.
+
 ## Novedades de la 1.4.1
 
 ### Borrar saltos al instante en la pantalla En vivo

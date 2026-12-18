@@ -35,7 +35,7 @@ import db as dbmod  # noqa: E402
 import science  # noqa: E402
 
 APP_NAME = "CYBER-JUMP"
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.4.2"
 IS_WINDOWS = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
 AUTHOR = {
@@ -54,6 +54,11 @@ MIN_STANCE_MS = 800.0
 # En esos mismos tests máximos, un vuelo menor a ~8 cm (255 ms) casi siempre es un paso o reacomodo de pies
 # al cambiar de sector, no un intento real. Se marca excluido y el evaluador puede incluirlo si fue real.
 MIN_MAX_EFFORT_FLIGHT_MS = 255.0
+# Medición dudosa (ver docs/electronica.md, «Medición dudosa»). Con los pies sobre un solo sector, la
+# alfombra puede marcar el despegue al levantar el talón y el aterrizaje al apoyarlo: el vuelo sale inflado.
+QUALITY_WINDOW_S = 5.0       # cortes de contacto que se miran antes del despegue
+QUALITY_MAX_CUT_S = 1.0      # un corte más largo es bajarse de la alfombra (p. ej. subir al cajón), no un parpadeo
+QUALITY_EDGE_S = 0.15        # sectores que «sostienen» el despegue o el aterrizaje: los que cambian en este margen
 
 
 def platform_module():
@@ -197,6 +202,9 @@ class JumpApp:
         self.capturing = False
         self.pending_takeoff = None
         self.channels_active = {}    # sector -> pisado ahora (señal cruda, sin filtrar)
+        self.chan_edges = []         # [(t, sector, pisado)] recientes, para juzgar la calidad del salto
+        self.contact_cuts = []       # [(t_off, t_on)] recientes: el contacto filtrado se cortó
+        self.contact_off_t = None
         self.channels_seen = {}      # sector -> veces que se pisó desde el último reinicio
         self.demo = demo
         self.base_url = None
@@ -240,10 +248,21 @@ class JumpApp:
                     self.channels_seen[ch] = self.channels_seen.get(ch, 0) + 1
                 else:
                     self.channels_seen.setdefault(ch, 0)
+                if ev.get("t") is not None:
+                    self.chan_edges.append((float(ev["t"]), ch, on))
+                    self._trim_history(float(ev["t"]))
                 self.broadcast("channel", {"channel": ch, "on": on, "t": ev.get("t"),
                                            "count": self.channels_seen[ch]})
             elif typ == "contact":
                 self.live_contact = bool(ev.get("on"))
+                if ev.get("t") is not None:
+                    t = float(ev["t"])
+                    if not self.live_contact:
+                        self.contact_off_t = t
+                    elif self.contact_off_t is not None:
+                        self.contact_cuts.append((self.contact_off_t, t))
+                        self.contact_off_t = None
+                        self._trim_history(t)
                 self.broadcast("contact", {"on": self.live_contact, "t": ev.get("t")})
             elif typ == "takeoff":
                 self.pending_takeoff = ev
@@ -253,6 +272,33 @@ class JumpApp:
                 tk, self.pending_takeoff = self.pending_takeoff, None
                 if self.capturing and self.active_session:
                     self.record_jump(ev, tk)
+
+    def _trim_history(self, now):
+        keep = now - 3 * QUALITY_WINDOW_S
+        if self.chan_edges and self.chan_edges[0][0] < keep:
+            self.chan_edges = [e for e in self.chan_edges if e[0] >= keep]
+        if self.contact_cuts and self.contact_cuts[0][1] < keep:
+            self.contact_cuts = [c for c in self.contact_cuts if c[1] >= keep]
+
+    def doubtful_reason(self, t_off, t_land, since):
+        """Motivo por el que la medición de este salto es dudosa, o None si se ve limpia.
+
+        since: aterrizaje del último salto válido (los cortes anteriores no cuentan)."""
+        e = QUALITY_EDGE_S
+        tko = {ch for t, ch, on in self.chan_edges if not on and t_off - e <= t <= t_off + 0.1}
+        lnd = {ch for t, ch, on in self.chan_edges if on and t_land - 0.01 <= t <= t_land + e}
+        lo = t_off - QUALITY_WINDOW_S if since is None else max(t_off - QUALITY_WINDOW_S, since)
+        cuts = [c for c in self.contact_cuts
+                if lo < c[1] <= t_off + 1e-6 and abs(c[0] - t_off) > 1e-6 and c[1] - c[0] <= QUALITY_MAX_CUT_S]
+        if tko and lnd and not tko & lnd:
+            return ("Medición dudosa: despegó en un sector de la alfombra y cayó en otro (probable cambio de "
+                    "apoyo, no un salto). Si fue un salto real, inclúyelo con el ojo.")
+        if cuts and len(tko) <= 1:
+            n = len(cuts)
+            return (f"Medición dudosa: la alfombra se cortó {n} {'vez' if n == 1 else 'veces'} justo antes del salto "
+                    "y el despegue lo marcó un solo sector; el vuelo puede salir inflado. Pon los pies sobre la "
+                    "unión de dos sectores y repítelo. Si fue bueno, inclúyelo con el ojo.")
+        return None
 
     def record_jump(self, landing, takeoff):
         sid = self.active_session
@@ -276,19 +322,31 @@ class JumpApp:
         except Exception:
             traceback.print_exc()
             ok, reason = True, None
-        if (ok and test.get("mode") == "single" and s["test_id"] != "free" and takeoff
+        # El DJ despega justo después de caer del cajón: ese contacto corto es el test, no un rebote.
+        if (ok and test.get("mode") == "single" and s["test_id"] != "free" and not test.get("uses_contact") and takeoff
                 and takeoff.get("contact_from_landing") and float(takeoff.get("contact_ms") or 0) < MIN_STANCE_MS):
             ok, reason = False, (f"No partió desde posición quieta (despegó {takeoff['contact_ms']:.0f} ms después de "
                                  f"aterrizar): rebote, doble salto o reacomodo. Puedes incluirlo con el ojo.")
         if (ok and test.get("mode") == "single" and s["test_id"] != "free" and flight < MIN_MAX_EFFORT_FLIGHT_MS):
             ok, reason = False, (f"Vuelo de {flight:.0f} ms (menos de 8 cm): demasiado bajo para un intento máximo, "
                                  "probablemente un paso o reacomodo de pies. Inclúyelo con el ojo si fue un salto real.")
-        metrics = self.compute(s, flight, contact)
         t0 = takeoff["t"] if takeoff else landing.get("takeoff_t")
+        title = None
+        if ok and test.get("mode") == "single" and s["test_id"] != "free" and t0 is not None and landing.get("t"):
+            since = None
+            if prev:
+                lp = prev[-1]
+                if lp.get("t_takeoff") is not None:
+                    since = float(lp["t_takeoff"]) + float(lp["flight_ms"]) / 1000.0
+            why = self.doubtful_reason(float(t0), float(landing["t"]), since)
+            if why:
+                ok, reason, title = False, why, "Medición dudosa"
+        metrics = self.compute(s, flight, contact)
         j = self.db.add_jump(sid, t0, flight, contact, metrics, excluded=not ok, reason=reason)
         self.broadcast("jump", j)
         if not ok:
-            self.broadcast("jump_rejected", {"flight_ms": flight, "reason": reason, "jump_id": j["id"]})
+            self.broadcast("jump_rejected", {"flight_ms": flight, "reason": reason, "jump_id": j["id"],
+                                             "title": title or "Salto excluido"})
         self.broadcast("session", self.session_full(sid))
 
     def compute(self, s, flight, contact):
@@ -774,6 +832,8 @@ def r_capture(app, h, body, q, sid):
         app.active_session = sid
         app.capturing = bool(body.get("on"))
         app.pending_takeoff = None
+        if app.capturing:   # lo que pasó antes de iniciar o reanudar no cuenta para la calidad del salto
+            app.chan_edges, app.contact_cuts = [], []
         app.broadcast("session", s)
         return app.state()
 

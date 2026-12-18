@@ -125,6 +125,20 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(jumps[2]["excluded"])
         self.assertIn("reacomodo", jumps[2]["exclusion_reason"])
 
+    def test_drop_jump_not_excluded(self):
+        # Error de 1.0 a 1.4.1: todo DJ quedaba excluido por «no partió desde posición quieta».
+        a = self.call("POST", "/api/athletes", {"name": "Cajón"})[1]
+        s = self.call("POST", "/api/sessions", {"athlete_id": a["id"], "test_id": "dj", "body_mass": 70,
+                                                "drop_height_cm": 30})[1]
+        self.call("POST", f"/api/sessions/{s['id']}/capture", {"on": True})
+        for f in (480, 520):
+            self.call("POST", "/api/simulate", {"flight_ms": f, "contact_ms": 220})
+        jumps = self.call("GET", f"/api/sessions/{s['id']}")[1]["jumps"]
+        self.assertEqual(len(jumps), 2)
+        self.assertEqual([j["excluded"] for j in jumps], [False, False], [j["exclusion_reason"] for j in jumps])
+        self.assertEqual(jumps[0]["contact_ms"], 220)
+        self.assertIn("rsi", jumps[0]["metrics"])
+
     def test_sse_receives_events(self):
         got = []
 

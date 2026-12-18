@@ -133,6 +133,28 @@ Se descartaron como preludios los vuelos falsos de 416, 152, 216 y 392 ms. Sin l
   que todos los demás, solo se conserva ese. En un test de un solo salto eso es lo
   deseado. En un RJ de 5 o más saltos no aplica.
 
+## 4.1 Medición dudosa (servidor, 1.4.2)
+
+Grabaciones del 18-12-2026 (`tests/probe_*_x3.log`, `tests/probe_sj_cmj_abk_un_sector.log`): con los pies
+sobre la unión de **dos sectores**, ambos se sueltan al despegar con 0–16 ms de diferencia y vuelven juntos
+al aterrizar; la medición es limpia (CMJ 22–25,5 cm, ABK 26–28 cm, SJ 21–24 cm). Con los pies sobre **un
+solo sector** (K294), la alfombra se corta en la sentadilla y el vuelo sale inflado: un SJ de 568 ms
+(39,5 cm) en un atleta de ~23 cm. Lo más probable es que el sector marque el despegue al levantar el talón
+y el aterrizaje al apoyarlo, con la punta del pie fuera de la zona que detecta.
+
+En los tests de salto único (SJ, CMJ, ABK, DJ), `JumpApp.doubtful_reason` excluye el salto con el motivo
+«Medición dudosa» (el evaluador puede incluirlo con el ojo) si:
+
+1. **Despegó en un sector y aterrizó en otro distinto** (sectores que cambian en los 150 ms del despegue y
+   del aterrizaje, sin ninguno en común): es un cambio de apoyo, no un salto.
+2. **Hubo cortes del contacto filtrado** (de hasta 1 s; uno más largo es bajarse de la alfombra) en los 5 s
+   previos al despegue, contados desde el aterrizaje del último salto válido y desde el inicio de la
+   captura, **y el despegue lo marcó un solo sector**.
+
+Sobre las grabaciones: los 13 saltos buenos quedan limpios; los dos SJ inflados y los falsos saltos por
+cambio de apoyo quedan dudosos. Los cortes solos no bastan: en un CMJ/ABK la descarga del contramovimiento
+puede abrir la alfombra aunque la medición sea buena (ABK 1 de `probe_abk_x3.log`).
+
 ## 5. Precisión esperada
 
 - Muestreo de unos 8 ms. Cada flanco tiene una incertidumbre de 0–8 ms, así que el vuelo tiene un
